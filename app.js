@@ -1,12 +1,26 @@
 "use strict";
 // ---- Configuration -------------------------------------------------------------------------------------------
 const API = "https://mohamedsamake8322-sene-disease-api.hf.space";
+const STREAMLIT = "https://sene-disease.streamlit.app";
+const COMMUNITY_URL = `${STREAMLIT}/community_page`;
+const ASSISTANT_URL = `${STREAMLIT}/assistant_page`;
 const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 30, HIST_KEY = "sene_hist_v1", LANG_KEY = "sene_lang";
 
 // ---- Textes --------------------------------------------------------------------------------------------------
 const I18N = {
   fr: {
-    tab_diag: "Diagnostic", tab_hist: "Historique",
+    tab_diag: "🌿 Diagnostic", tab_hist: "🖼️ Historique",
+    tab_community: "🤝 Communauté", tab_assistant: "💬 Assistance",
+    community_intro: "Échangez avec les producteurs et partagez vos questions agricoles.",
+    community_title: "La communauté Sènè",
+    community_text: "Retrouvez les discussions, posez une question et partagez votre expérience avec d'autres producteurs.",
+    community_open: "Ouvrir la communauté",
+    community_note: "La connexion et les publications s'ouvrent sur l'application sécurisée Sènè Disease.",
+    assistant_intro: "Des informations agronomiques utiles, avec des limites clairement expliquées.",
+    assistant_title: "Assistance agronomique",
+    assistant_text: "L'assistant conversationnel est en préparation. La page explique ce qui est prévu et permet de rejoindre la communauté.",
+    assistant_open: "Voir l'assistance",
+    assistant_note: "Aucune recommandation de dosage n'est fournie sans source officielle vérifiée.",
     intro: "Prenez ou choisissez une photo pour obtenir une piste de diagnostic. Le résultat reste indicatif.",
     mode_label: "Que voulez-vous analyser ?", m_auto: "Auto", m_disease: "Maladie", m_insect: "Insecte", m_all: "Tout",
     culture_label: "Culture (recommandé)", culture_any: "— Je ne sais pas / autre —",
@@ -22,7 +36,18 @@ const I18N = {
     q_ok: "Photo de bonne qualité.", chosen: "Photo prête."
   },
   en: {
-    tab_diag: "Diagnosis", tab_hist: "History",
+    tab_diag: "🌿 Diagnosis", tab_hist: "🖼️ History",
+    tab_community: "🤝 Community", tab_assistant: "💬 Assistant",
+    community_intro: "Connect with producers and share your agricultural questions.",
+    community_title: "The Sènè community",
+    community_text: "Browse discussions, ask a question, and share your experience with other producers.",
+    community_open: "Open community",
+    community_note: "Sign-in and posting open in the secure Sènè Disease app.",
+    assistant_intro: "Useful agronomic information, with clear explanations of its limitations.",
+    assistant_title: "Agronomic assistance",
+    assistant_text: "The conversational assistant is in preparation. Its page explains what is planned and links to the community.",
+    assistant_open: "View assistance",
+    assistant_note: "No dosage recommendations are provided without verified official sources.",
     intro: "Take or choose a photo to get a diagnosis lead. The result is indicative only.",
     mode_label: "What do you want to analyze?", m_auto: "Auto", m_disease: "Disease", m_insect: "Insect", m_all: "All",
     culture_label: "Crop (recommended)", culture_any: "— I don't know / other —",
@@ -58,6 +83,8 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i]").forEach(n => { n.textContent = T(n.dataset.i); });
   $("lang").textContent = lang === "fr" ? "EN" : "FR";
+  $("community-link").href = COMMUNITY_URL;
+  $("assistant-link").href = ASSISTANT_URL;
   renderHistory();
   fillCultures();
 }
@@ -177,9 +204,38 @@ function renderHistory() {
 $("cam").addEventListener("change", onFile); $("gal").addEventListener("change", onFile); $("go").addEventListener("click", analyze);
 $("modes").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; mode = b.dataset.m; document.querySelectorAll("#modes button").forEach(x => x.classList.toggle("on", x === b)); });
 $("lang").addEventListener("click", () => { lang = lang === "fr" ? "en" : "fr"; try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} applyLang(); });
-$("tab-diag").addEventListener("click", () => tab(true)); $("tab-hist").addEventListener("click", () => tab(false));
+const navTabs = [...document.querySelectorAll('nav [role="tab"]')];
+const views = {
+  diag: $("v-diag"),
+  hist: $("v-hist"),
+  community: $("v-community"),
+  assistant: $("v-assistant")
+};
+function tab(view) {
+  for (const button of navTabs) {
+    const active = button.dataset.view === view;
+    button.classList.toggle("on", active);
+    button.setAttribute("aria-selected", String(active));
+    button.tabIndex = active ? 0 : -1;
+  }
+  for (const [name, panel] of Object.entries(views)) panel.hidden = name !== view;
+  window.scrollTo(0, 0);
+}
+navTabs.forEach((button, index) => {
+  button.addEventListener("click", () => tab(button.dataset.view));
+  button.addEventListener("keydown", event => {
+    let next = index;
+    if (event.key === "ArrowRight") next = (index + 1) % navTabs.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + navTabs.length) % navTabs.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = navTabs.length - 1;
+    else return;
+    event.preventDefault();
+    navTabs[next].focus();
+    tab(navTabs[next].dataset.view);
+  });
+});
 $("hclear").addEventListener("click", () => { store(HIST_KEY, []); renderHistory(); });
-function tab(diag) { $("v-diag").hidden = !diag; $("v-hist").hidden = diag; $("tab-diag").classList.toggle("on", diag); $("tab-hist").classList.toggle("on", !diag); }
 function net() { $("off").hidden = navigator.onLine; } addEventListener("online", net); addEventListener("offline", net); net();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 applyLang(); loadCultures();

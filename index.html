@@ -16,12 +16,14 @@
   <h1>🌿 Sènè Disease</h1>
   <button id="lang" aria-label="Langue / Language">EN</button>
 </header>
-<nav>
-  <button id="tab-diag" class="on" data-i="tab_diag"></button>
-  <button id="tab-hist" data-i="tab_hist"></button>
+<nav role="tablist" aria-label="Sènè Disease">
+  <button id="tab-diag" class="on" role="tab" aria-selected="true" aria-controls="v-diag" data-view="diag" data-i="tab_diag"></button>
+  <button id="tab-hist" role="tab" aria-selected="false" aria-controls="v-hist" data-view="hist" data-i="tab_hist"></button>
+  <button id="tab-community" role="tab" aria-selected="false" aria-controls="v-community" data-view="community" data-i="tab_community"></button>
+  <button id="tab-assistant" role="tab" aria-selected="false" aria-controls="v-assistant" data-view="assistant" data-i="tab_assistant"></button>
 </nav>
 
-<main id="v-diag">
+<main id="v-diag" role="tabpanel" aria-labelledby="tab-diag">
   <p class="intro" data-i="intro"></p>
 
   <section class="card">
@@ -57,10 +59,32 @@
   </section>
 </main>
 
-<main id="v-hist" hidden>
+<main id="v-hist" role="tabpanel" aria-labelledby="tab-hist" hidden>
   <div id="hlist"></div>
   <p class="hint" data-i="hist_note"></p>
   <button id="hclear" class="btn small" data-i="hist_clear"></button>
+</main>
+
+<main id="v-community" role="tabpanel" aria-labelledby="tab-community" hidden>
+  <p class="intro" data-i="community_intro"></p>
+  <section class="card portal-card">
+    <div class="portal-icon" aria-hidden="true">🤝</div>
+    <h2 data-i="community_title"></h2>
+    <p data-i="community_text"></p>
+    <a id="community-link" class="btn main portal-action" target="_blank" rel="noopener noreferrer" data-i="community_open"></a>
+    <p class="hint" data-i="community_note"></p>
+  </section>
+</main>
+
+<main id="v-assistant" role="tabpanel" aria-labelledby="tab-assistant" hidden>
+  <p class="intro" data-i="assistant_intro"></p>
+  <section class="card portal-card">
+    <div class="portal-icon" aria-hidden="true">💬</div>
+    <h2 data-i="assistant_title"></h2>
+    <p data-i="assistant_text"></p>
+    <a id="assistant-link" class="btn main portal-action" target="_blank" rel="noopener noreferrer" data-i="assistant_open"></a>
+    <p class="hint" data-i="assistant_note"></p>
+  </section>
 </main>
 
 <footer>
