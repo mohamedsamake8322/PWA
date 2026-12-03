@@ -9,32 +9,65 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sènè">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<style>
-  html,body{margin:0;height:100%;background:#1b5e20;font-family:system-ui,sans-serif}
-  #app{position:fixed;inset:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background:#fff}
-  iframe{border:0;width:100%;height:100%;display:block}
-  #off{display:none;position:fixed;inset:0;background:#fff;color:#1b5e20;text-align:center;padding:40px 24px;z-index:5}
-  #off h2{margin-top:30vh} #off button{background:#1b5e20;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-size:16px}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app">
-  <!-- ⬇ REMPLACER par l'adresse de votre app Streamlit (garder ?embed=true) -->
-  <iframe id="f" title="Sènè Disease"
-    src="https://sene-disease.streamlit.app/?embed=true"
-    allow="camera; microphone; geolocation; clipboard-write; fullscreen"></iframe>
-</div>
-<div id="off">
-  <h2>Pas de connexion</h2>
-  <p>Sènè Disease a besoin d'Internet pour analyser vos photos.</p>
-  <button onclick="location.reload()">Réessayer</button>
-</div>
-<script>
-  const off = document.getElementById("off");
-  function maj(){ off.style.display = navigator.onLine ? "none" : "block"; }
-  addEventListener("online", () => { maj(); document.getElementById("f").src = document.getElementById("f").src; });
-  addEventListener("offline", maj); maj();
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
-</script>
+<header>
+  <h1>🌿 Sènè Disease</h1>
+  <button id="lang" aria-label="Langue / Language">EN</button>
+</header>
+<nav>
+  <button id="tab-diag" class="on" data-i="tab_diag"></button>
+  <button id="tab-hist" data-i="tab_hist"></button>
+</nav>
+
+<main id="v-diag">
+  <p class="intro" data-i="intro"></p>
+
+  <section class="card">
+    <label data-i="mode_label"></label>
+    <div class="seg" id="modes">
+      <button data-m="auto" class="on" data-i="m_auto"></button>
+      <button data-m="disease" data-i="m_disease"></button>
+      <button data-m="insect" data-i="m_insect"></button>
+      <button data-m="all" data-i="m_all"></button>
+    </div>
+    <label for="culture" data-i="culture_label"></label>
+    <select id="culture"><option value="" data-i="culture_any"></option></select>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <label class="btn main"><span data-i="take"></span><input id="cam" type="file" accept="image/*" capture="environment" hidden></label>
+      <label class="btn"><span data-i="pick"></span><input id="gal" type="file" accept="image/*" hidden></label>
+    </div>
+    <div id="preview" hidden>
+      <img id="pimg" alt="">
+      <div id="pq" class="hint"></div>
+    </div>
+    <button id="go" class="btn go" disabled data-i="analyze"></button>
+    <div id="status" class="status" hidden></div>
+  </section>
+
+  <section id="result" hidden></section>
+
+  <section class="limits">
+    <b data-i="limits_t"></b>
+    <p data-i="limits_p"></p>
+  </section>
+</main>
+
+<main id="v-hist" hidden>
+  <div id="hlist"></div>
+  <p class="hint" data-i="hist_note"></p>
+  <button id="hclear" class="btn small" data-i="hist_clear"></button>
+</main>
+
+<footer>
+  <a id="full" href="https://sene-disease.streamlit.app/" target="_blank" rel="noopener" data-i="full"></a>
+  <span id="ver"></span>
+</footer>
+<div id="off" hidden data-i="offline"></div>
+<script src="app.js"></script>
 </body>
 </html>

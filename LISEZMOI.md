@@ -1,10 +1,6 @@
-# PWA Sènè Disease (iframe)
+# Sènè Disease — vrai PWA (v1)
 
-1. Dans `index.html`, remplacer `https://VOTRE-APP.streamlit.app/?embed=true` par l'adresse de votre app (garder `?embed=true`).
-2. Créer un dépôt GitHub (ex. `sene-pwa`), y déposer ces fichiers à la racine (index.html, manifest.json, sw.js, dossier icons).
-3. Settings → Pages → Branch `main`, dossier `/ (root)` → Save. L'adresse sera `https://VOTRE-NOM.github.io/sene-pwa/`.
-4. Sur le téléphone (Chrome Android) : ouvrir l'adresse → menu ⋮ → « Installer l'application » / « Ajouter à l'écran d'accueil ».
-
-Tests à faire : caméra arrière dans l'iframe, historique, rechargement, comportement hors connexion (message « Pas de connexion »).
-Les changements poussés sur GitHub pour Streamlit apparaissent automatiquement ; ce dossier ne change que si vous modifiez l'icône, le nom ou l'adresse.
-Limite : l'app Streamlit gratuite s'endort après inactivité (premier chargement lent).
+Remplace le contenu du dépôt PWA : index.html, app.js, style.css, sw.js, manifest.json, icons/ (supprimer l'ancienne iframe).
+API : modifier `API` en haut de app.js si l'adresse du Space change.
+Côté Space : remplacer app.py par la version fournie (CORS pour https://mohamedsamake8322.github.io ; variable F2_CORS pour d'autres sites).
+Après mise à jour : désinstaller puis réinstaller l'app sur le téléphone (ou vider les données du site) pour vider l'ancien cache.
