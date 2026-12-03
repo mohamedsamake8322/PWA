@@ -17,10 +17,18 @@
   <button id="lang" aria-label="Langue / Language">EN</button>
 </header>
 <nav role="tablist" aria-label="Sènè Disease">
-  <button id="tab-diag" class="on" role="tab" aria-selected="true" aria-controls="v-diag" data-view="diag" data-i="tab_diag"></button>
-  <button id="tab-hist" role="tab" aria-selected="false" aria-controls="v-hist" data-view="hist" data-i="tab_hist"></button>
-  <button id="tab-community" role="tab" aria-selected="false" aria-controls="v-community" data-view="community" data-i="tab_community"></button>
-  <button id="tab-assistant" role="tab" aria-selected="false" aria-controls="v-assistant" data-view="assistant" data-i="tab_assistant"></button>
+  <button id="tab-diag" class="on" role="tab" aria-selected="true" aria-controls="v-diag" data-view="diag">
+    <span class="nav-icon" aria-hidden="true">🌿</span><span data-i="tab_diag"></span>
+  </button>
+  <button id="tab-hist" role="tab" aria-selected="false" aria-controls="v-hist" data-view="hist">
+    <span class="nav-icon" aria-hidden="true">🖼️</span><span data-i="tab_hist"></span>
+  </button>
+  <button id="tab-community" role="tab" aria-selected="false" aria-controls="v-community" data-view="community">
+    <span class="nav-icon" aria-hidden="true">🤝</span><span data-i="tab_community"></span>
+  </button>
+  <button id="tab-assistant" role="tab" aria-selected="false" aria-controls="v-assistant" data-view="assistant">
+    <span class="nav-icon" aria-hidden="true">💬</span><span data-i="tab_assistant"></span>
+  </button>
 </nav>
 
 <main id="v-diag" role="tabpanel" aria-labelledby="tab-diag">

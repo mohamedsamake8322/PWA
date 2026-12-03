@@ -9,8 +9,8 @@ const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 30, HIST_KE
 // ---- Textes --------------------------------------------------------------------------------------------------
 const I18N = {
   fr: {
-    tab_diag: "🌿 Diagnostic", tab_hist: "🖼️ Historique",
-    tab_community: "🤝 Communauté", tab_assistant: "💬 Assistance",
+    tab_diag: "Diagnostic", tab_hist: "Historique",
+    tab_community: "Communauté", tab_assistant: "Assistance",
     step_photo: "Photo", step_diagnosis: "Piste de diagnostic", step_expert: "Avis d'un expert",
     camera_open: "📸 Prendre une photo", camera_title: "Caméra arrière",
     camera_loading: "Ouverture de la caméra arrière…",
@@ -53,8 +53,8 @@ const I18N = {
     q_ok: "Photo de bonne qualité.", chosen: "Photo prête."
   },
   en: {
-    tab_diag: "🌿 Diagnosis", tab_hist: "🖼️ History",
-    tab_community: "🤝 Community", tab_assistant: "💬 Assistant",
+    tab_diag: "Diagnosis", tab_hist: "History",
+    tab_community: "Community", tab_assistant: "Assistant",
     step_photo: "Photo", step_diagnosis: "Diagnosis lead", step_expert: "Expert review",
     camera_open: "📸 Take a picture", camera_title: "Rear camera",
     camera_loading: "Opening the rear camera…",
@@ -219,6 +219,7 @@ function closeCamera() {
   $("open-camera").hidden = false;
   $("go").hidden = false;
   $("preview").hidden = !blob;
+  document.body.classList.remove("camera-open");
 }
 
 function cameraErrorMessage(error) {
@@ -230,6 +231,7 @@ function cameraErrorMessage(error) {
 
 async function openCamera() {
   const requestId = ++cameraRequestId;
+  document.body.classList.add("camera-open");
   $("camera-panel").hidden = false;
   $("open-camera").hidden = true;
   $("go").hidden = true;
@@ -404,7 +406,7 @@ const views = {
   assistant: $("v-assistant")
 };
 function tab(view) {
-  if (view !== "diag") closeCamera();
+  if (!$("camera-panel").hidden) closeCamera();
   for (const button of navTabs) {
     const active = button.dataset.view === view;
     button.classList.toggle("on", active);

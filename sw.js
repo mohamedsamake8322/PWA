@@ -1,5 +1,5 @@
 // Coquille en cache ; réseau d'abord pour recevoir les mises à jour. Les analyses exigent Internet.
-const CACHE = "sene-shell-v4";
+const CACHE = "sene-shell-v5";
 const SHELL = ["./", "./index.html", "./app.js", "./style.css", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

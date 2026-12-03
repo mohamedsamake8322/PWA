@@ -6,9 +6,10 @@ header{background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-to
 header h1{margin:0;font-size:1.15rem}
 #lang{background:transparent;color:#fff;border:1px solid #fff8;border-radius:8px;padding:4px 10px}
 nav{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
-nav button{flex:1;min-width:0;padding:12px 4px;border:0;background:none;color:var(--mut);font-size:.88rem;white-space:nowrap;border-bottom:3px solid transparent}
+nav button{display:flex;flex:1;align-items:center;justify-content:center;gap:6px;min-width:0;padding:12px 4px;border:0;background:none;color:var(--mut);font-size:.88rem;white-space:nowrap;border-bottom:3px solid transparent}
 nav button.on{color:var(--g2);border-color:var(--g2);font-weight:600}
 nav button:focus-visible{outline:2px solid var(--g2);outline-offset:-3px}
+.nav-icon{font-size:1.05rem}
 main{max-width:640px;margin:0 auto;padding:12px 16px 90px}
 .intro{color:var(--mut);margin:4px 0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -81,4 +82,35 @@ a.btn{text-decoration:none}
 .portal-action{max-width:360px;margin:0 auto}
 .portal-card .hint{margin:14px 0 0}
 #off{position:fixed;top:0;left:0;right:0;background:var(--bad);color:#fff;text-align:center;padding:6px;font-size:.9rem;z-index:9}
-@media(max-width:400px){nav button{font-size:.74rem;padding-inline:2px}.photo-steps small{font-size:.66rem}}
+body.camera-open{height:100vh;height:100dvh;overflow:hidden;background:#101510}
+body.camera-open header,body.camera-open nav,body.camera-open footer,body.camera-open #off{display:none}
+body.camera-open #v-diag{position:static;width:auto;max-width:none;margin:0;padding:0}
+body.camera-open #v-diag>:not(.photo-card){display:none}
+body.camera-open .photo-card{margin:0;padding:0;border:0;border-radius:0;background:#101510}
+body.camera-open .photo-card>:not(#camera-panel){display:none}
+body.camera-open .camera-panel{position:fixed;inset:0;z-index:20;display:block;width:auto;height:100vh;height:100dvh;margin:0;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow:hidden;border:0;border-radius:0;background:#101510;color:#fff}
+body.camera-open .camera-heading{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 10px);right:16px;left:16px;margin:0}
+body.camera-open .camera-heading h2{color:#fff}
+body.camera-open .camera-close{border-color:#ffffff70;background:#172019;color:#fff}
+body.camera-open .camera-view{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;background:#101510}
+body.camera-open .camera-view video{width:100%;height:100%;object-fit:cover}
+body.camera-open #camera-placeholder{max-width:280px;color:#fff}
+body.camera-open .camera-controls{position:absolute;z-index:2;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);left:16px;grid-template-columns:1fr 1.2fr 1fr;padding:0;color:#fff}
+body.camera-open .camera-side{color:#fff}
+body.camera-open .camera-side small{color:#fff}
+body.camera-open .help-icon{border-color:#fff;color:#fff}
+body.camera-open .shutter{width:78px;height:78px;border-color:#fff;background:#ffffff30}
+body.camera-open .shutter span{width:58px;height:58px;background:#fff}
+body.camera-open #camera-status{position:absolute;z-index:2;right:16px;bottom:calc(env(safe-area-inset-bottom) + 160px);left:16px;margin:0;background:#172019;color:#fff}
+body.camera-open #camera-status.err{color:#ffd4d0}
+body.camera-open .camera-fallback{position:absolute;z-index:2;right:16px;bottom:calc(env(safe-area-inset-bottom) + 108px);left:16px;width:auto;margin:0}
+body.camera-open .diagnose-tips{position:absolute;z-index:3;right:16px;bottom:calc(env(safe-area-inset-bottom) + 112px);left:16px;max-height:48vh;overflow:auto;box-shadow:0 10px 30px #0008}
+@media(max-width:700px){
+  nav{position:fixed;z-index:10;right:0;bottom:0;left:0;min-height:60px;padding:5px 4px calc(5px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-bottom:0}
+  nav button{flex-direction:column;gap:2px;padding:4px 1px;border-bottom:0;border-radius:12px;font-size:.67rem}
+  nav button.on{background:rgba(46,125,50,.12)}
+  .nav-icon{font-size:1.2rem;line-height:1.1}
+  main{padding-bottom:100px}
+  footer{position:static;margin-bottom:calc(68px + env(safe-area-inset-bottom))}
+}
+@media(max-width:400px){.photo-steps small{font-size:.66rem}}

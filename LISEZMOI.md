@@ -10,6 +10,8 @@ contient les onglets Diagnostic, Historique, Communauté et Assistance.
 - La capture demande la caméra arrière du navigateur (permission requise).
   Le bouton d'aide affiche les conseils photo ; la galerie permet aussi de
   sélectionner une image.
+- Sur téléphone, la navigation se trouve en bas. La caméra s'ouvre en plein
+  écran et masque temporairement les onglets.
 
 ## Sécurité
 
@@ -21,7 +23,7 @@ restent côté serveur dans les Secrets Streamlit.
 ## Publication et mise à jour
 
 Publiez les changements sur la branche configurée dans **GitHub → Settings →
-Pages**. Le service worker utilise un cache versionné (`sene-shell-v4`) et
+Pages**. Le service worker utilise un cache versionné (`sene-shell-v5`) et
 supprime l'ancien cache à l'activation. Après publication, ouvrez le PWA en
 étant connecté à Internet pour charger la nouvelle version. Si l'ancienne
 version persiste, fermez puis rouvrez le PWA ou effacez les données du site.
