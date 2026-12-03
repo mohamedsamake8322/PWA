@@ -38,10 +38,50 @@
     <select id="culture"><option value="" data-i="culture_any"></option></select>
   </section>
 
-  <section class="card">
-    <div class="row">
-      <label class="btn main"><span data-i="take"></span><input id="cam" type="file" accept="image/*" capture="environment" hidden></label>
-      <label class="btn"><span data-i="pick"></span><input id="gal" type="file" accept="image/*" hidden></label>
+  <section class="card photo-card">
+    <div class="photo-steps">
+      <span><b aria-hidden="true">📷</b><small data-i="step_photo"></small></span>
+      <i aria-hidden="true">›</i>
+      <span><b aria-hidden="true">🔍</b><small data-i="step_diagnosis"></small></span>
+      <i aria-hidden="true">›</i>
+      <span><b aria-hidden="true">🧑‍🌾</b><small data-i="step_expert"></small></span>
+    </div>
+    <button id="open-camera" class="btn main camera-open" type="button" data-i="camera_open"></button>
+    <div id="camera-panel" class="camera-panel" hidden>
+      <div class="camera-heading">
+        <h2 data-i="camera_title"></h2>
+        <button id="close-camera" class="camera-close" type="button" data-i-aria="close_aria">×</button>
+      </div>
+      <div class="camera-view">
+        <video id="camera-video" autoplay playsinline muted hidden></video>
+        <p id="camera-placeholder" data-i="camera_loading"></p>
+      </div>
+      <div id="camera-status" class="status" role="status" aria-live="polite" hidden></div>
+      <button id="camera-fallback" class="btn camera-fallback" type="button" data-i="camera_fallback" hidden></button>
+      <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+      <input id="gal" type="file" accept="image/*" hidden>
+      <div class="camera-controls">
+        <button id="tips-open" class="camera-side" type="button" aria-expanded="false" aria-controls="tips-panel">
+          <span class="help-icon" aria-hidden="true">?</span>
+          <small data-i="camera_tips"></small>
+        </button>
+        <button id="capture-photo" class="shutter" type="button" aria-label="Take photo" data-i-aria="capture_aria" disabled>
+          <span aria-hidden="true"></span>
+        </button>
+        <button id="gallery-open" class="camera-side" type="button">
+          <span class="gallery-icon" aria-hidden="true">🖼️</span>
+          <small data-i="camera_gallery"></small>
+        </button>
+      </div>
+      <section id="tips-panel" class="diagnose-tips" aria-labelledby="tips-title" hidden>
+        <h3 id="tips-title" data-i="tips_title"></h3>
+        <ul>
+          <li data-i="tips_light"></li>
+          <li data-i="tips_focus"></li>
+          <li data-i="tips_distance"></li>
+          <li data-i="tips_context"></li>
+        </ul>
+      </section>
     </div>
     <div id="preview" hidden>
       <img id="pimg" alt="">
