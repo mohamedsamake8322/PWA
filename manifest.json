@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Sènè Disease",
   "short_name": "Sènè",
   "description": "Diagnostic des maladies et ravageurs des cultures",
@@ -9,8 +10,15 @@
   "background_color": "#f4f7f2",
   "theme_color": "#1b5e20",
   "lang": "fr",
+  "categories": ["agriculture", "productivity"],
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Nouvelle photo", "short_name": "Photo", "url": "./index.html?action=camera", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Historique", "short_name": "Historique", "url": "./index.html#hist", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
   ]
 }

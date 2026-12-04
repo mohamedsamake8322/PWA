@@ -4,13 +4,29 @@ const API = "https://mohamedsamake8322-sene-disease-api.hf.space";
 const STREAMLIT = "https://sene-disease.streamlit.app";
 const COMMUNITY_URL = `${STREAMLIT}/community_page`;
 const ASSISTANT_URL = `${STREAMLIT}/assistant_page`;
-const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 30, HIST_KEY = "sene_hist_v1", LANG_KEY = "sene_lang";
+const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 60, HIST_KEY = "sene_hist_v1", LANG_KEY = "sene_lang", INSTALL_KEY = "sene_install_dismiss";
+const APP_VERSION = "2.0.0";
+// Seuils provisoires du contrôle de photo sur l'appareil (conseil seulement, jamais bloquant) : à calibrer sur de vraies photos de terrain.
+const Q = { lapMin: 30, darkMax: 55, brightMin: 215, minSide: 600 };
 
 // ---- Textes --------------------------------------------------------------------------------------------------
 const I18N = {
   fr: {
     tab_diag: "Diagnostic", tab_hist: "Historique",
     tab_community: "Communauté", tab_assistant: "Assistance",
+    install_title: "Installer Sènè Disease", install_btn: "Installer", install_later: "Plus tard",
+    install_ios: "Sur iPhone : touchez Partager, puis « Sur l'écran d'accueil ».", install_sub: "Accès direct depuis l'écran d'accueil, en plein écran.",
+    update_msg: "Nouvelle version installée.", update_btn: "Recharger",
+    retake: "Reprendre la photo", guide_hint: "Cadrez la zone atteinte", torch_aria: "Lampe", zoom_aria: "Zoom",
+    q_ok2: "✓ Photo prête.", q_blur: "La photo semble floue : stabilisez le téléphone et approchez-vous.", q_dark: "La photo est sombre : cherchez plus de lumière.",
+    q_bright: "La photo est surexposée : évitez le soleil direct.", q_small: "La photo est petite : rapprochez-vous de la zone atteinte.",
+    queued: "Pas de connexion : photo gardée. Elle sera analysée dès le retour d'Internet.", pending_t: "En attente d'analyse", pending_wait: "En attente de connexion",
+    pending_now: "Analyser", pending_del: "Retirer", syncing: "Analyse des photos en attente…", synced: "{n} photo(s) analysée(s). Résultat dans l'Historique.",
+    sync_err: "Échec : ", share: "Partager", shared_copied: "Résultat copié.", share_title: "Sènè Disease",
+    share_foot: "Résultat indicatif, à confirmer par un technicien agricole.",
+    fb_q: "Ce résultat était-il correct ?", fb_yes: "👍 Oui", fb_no: "👎 Non", fb_unsure: "❔ Je ne sais pas", fb_thanks: "Merci. Gardé sur cet appareil.",
+    del: "Supprimer", close: "Fermer", hist_export: "Exporter (CSV)", hist_empty_t: "Aucune analyse",
+    next_t: "Pour une meilleure réponse :", detail_alts: "Autres possibilités", date: "Date", mode_l: "Mode",
     step_photo: "Photo", step_diagnosis: "Piste de diagnostic", step_expert: "Avis d'un expert",
     camera_open: "📸 Prendre une photo", camera_title: "Caméra arrière",
     camera_loading: "Ouverture de la caméra arrière…",
@@ -55,6 +71,19 @@ const I18N = {
   en: {
     tab_diag: "Diagnosis", tab_hist: "History",
     tab_community: "Community", tab_assistant: "Assistant",
+    install_title: "Install Sènè Disease", install_btn: "Install", install_later: "Later",
+    install_ios: "On iPhone: tap Share, then “Add to Home Screen”.", install_sub: "One tap from your home screen, full screen.",
+    update_msg: "New version installed.", update_btn: "Reload",
+    retake: "Retake photo", guide_hint: "Frame the affected area", torch_aria: "Torch", zoom_aria: "Zoom",
+    q_ok2: "✓ Photo ready.", q_blur: "The photo looks blurry: hold the phone steady and move closer.", q_dark: "The photo is dark: find more light.",
+    q_bright: "The photo is overexposed: avoid direct sun.", q_small: "The photo is small: move closer to the affected area.",
+    queued: "No connection: photo saved. It will be analyzed when Internet is back.", pending_t: "Waiting for analysis", pending_wait: "Waiting for connection",
+    pending_now: "Analyze", pending_del: "Remove", syncing: "Analyzing queued photos…", synced: "{n} photo(s) analyzed. See the History tab.",
+    sync_err: "Failed: ", share: "Share", shared_copied: "Result copied.", share_title: "Sènè Disease",
+    share_foot: "Indicative result, to be confirmed by an agricultural technician.",
+    fb_q: "Was this result correct?", fb_yes: "👍 Yes", fb_no: "👎 No", fb_unsure: "❔ Not sure", fb_thanks: "Thanks. Kept on this device.",
+    del: "Delete", close: "Close", hist_export: "Export (CSV)", hist_empty_t: "No analysis",
+    next_t: "For a better answer:", detail_alts: "Other possibilities", date: "Date", mode_l: "Mode",
     step_photo: "Photo", step_diagnosis: "Diagnosis lead", step_expert: "Expert review",
     camera_open: "📸 Take a picture", camera_title: "Rear camera",
     camera_loading: "Opening the rear camera…",
@@ -97,7 +126,7 @@ const I18N = {
     q_ok: "Good quality photo.", chosen: "Photo ready."
   }
 };
-let lang = (() => { try { return localStorage.getItem(LANG_KEY) || (navigator.language || "fr").slice(0, 2); } catch (e) { return "fr"; } })();
+let lang = (() => { try { return localStorage.getItem(LANG_KEY) || "fr"; } catch (e) { return "fr"; } })();
 if (!I18N[lang]) lang = "fr";
 const T = k => I18N[lang][k] || k;
 
@@ -105,22 +134,56 @@ const T = k => I18N[lang][k] || k;
 const $ = id => document.getElementById(id);
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") n.className = v; else if (v !== null && v !== undefined) n.setAttribute(k, v); }
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") n.className = v;
+    else if (typeof v === "function" && k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined) n.setAttribute(k, v);
+  }
   for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
   return n;
 }
 function store(key, val) { try { if (val === undefined) return JSON.parse(localStorage.getItem(key) || "null"); localStorage.setItem(key, JSON.stringify(val)); } catch (e) { return null; } }
 
-let mode = "auto", blob = null, thumb = null, cultures = {}, cameraStream = null, previewUrl = null, cameraRequestId = 0, cameraMetadataHandler = null;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function idb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error("IndexedDB indisponible"));
+    const r = indexedDB.open("sene_db", 1);
+    r.onupgradeneeded = () => { const d = r.result; for (const n of ["queue", "photos"]) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: "id" }); };
+    r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);
+  });
+}
+async function dbDo(storeName, mode, fn) {
+  const d = await idb();
+  return new Promise((resolve, reject) => {
+    const tx = d.transaction(storeName, mode); const req = fn(tx.objectStore(storeName));
+    tx.oncomplete = () => { d.close(); resolve(req ? req.result : undefined); }; tx.onerror = tx.onabort = () => { d.close(); reject(tx.error); };
+  });
+}
+const dbPut = (st, v) => dbDo(st, "readwrite", o => o.put(v));
+const dbGet = (st, id) => dbDo(st, "readonly", o => o.get(id));
+const dbDel = (st, id) => dbDo(st, "readwrite", o => o.delete(id));
+const dbAll = st => dbDo(st, "readonly", o => o.getAll());
+let toastTimer = null;
+function toast(msg, action) {
+  const t = $("toast"); t.replaceChildren(el("span", {}, msg));
+  if (action) t.append(el("button", { type: "button", onclick: () => { t.hidden = true; action.fn(); } }, action.label));
+  t.hidden = false; clearTimeout(toastTimer); if (!action) toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
+}
+
+let apiVersion = "", lastQuality = null, mode = "auto", blob = null, thumb = null, cultures = {}, cameraStream = null, previewUrl = null, cameraRequestId = 0, cameraMetadataHandler = null;
 
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i]").forEach(n => { n.textContent = T(n.dataset.i); });
   document.querySelectorAll("[data-i-aria]").forEach(n => n.setAttribute("aria-label", T(n.dataset.iAria)));
   $("lang").textContent = lang === "fr" ? "EN" : "FR";
+  $("install-sub").textContent = isIos() ? T("install_ios") : T("install_sub");
+  $("ver").textContent = "v" + APP_VERSION + (apiVersion ? " · API " + apiVersion : "");
   $("community-link").href = COMMUNITY_URL;
   $("assistant-link").href = ASSISTANT_URL;
-  renderHistory();
+  renderHistory(); renderPending();
   fillCultures();
 }
 
@@ -172,7 +235,7 @@ async function usePhoto(file, fromCamera) {
     blob = p.out; thumb = p.dataUrl;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = URL.createObjectURL(blob);
-    $("pimg").src = previewUrl; $("preview").hidden = false; $("pq").textContent = T("chosen");
+    $("pimg").src = previewUrl; $("preview").hidden = false; showQuality(blob);
     $("go").disabled = false; $("result").hidden = true; setStatus("");
     closeCamera();
   } catch (e) {
@@ -186,6 +249,41 @@ async function onFile(ev) {
   if (!file) return;
   closeCamera();
   await usePhoto(file, false);
+}
+async function measureQuality(b) {
+  const bmp = await createImageBitmap(b);
+  try {
+    const sc = Math.min(1, 256 / Math.max(bmp.width, bmp.height)), w = Math.max(8, Math.round(bmp.width * sc)), h = Math.max(8, Math.round(bmp.height * sc));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(bmp, 0, 0, w, h);
+    const px = ctx.getImageData(0, 0, w, h).data, g = new Float32Array(w * h); let sum = 0;
+    for (let i = 0; i < w * h; i++) { g[i] = 0.299 * px[4 * i] + 0.587 * px[4 * i + 1] + 0.114 * px[4 * i + 2]; sum += g[i]; }
+    let ls = 0, l2 = 0, n = 0;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x, l = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w]; ls += l; l2 += l * l; n++;
+    }
+    return { lap: l2 / n - (ls / n) ** 2, mean: sum / (w * h), w: bmp.width, h: bmp.height };
+  } finally { if (bmp.close) bmp.close(); }
+}
+function qualityIssues(q) {
+  const m = [];
+  if (Math.max(q.w, q.h) < Q.minSide) m.push("q_small");
+  if (q.mean < Q.darkMax) m.push("q_dark");                    // une photo sombre a toujours peu de contraste : on ne dit pas « floue » en plus
+  else { if (q.lap < Q.lapMin) m.push("q_blur"); if (q.mean > Q.brightMin) m.push("q_bright"); }
+  return m;
+}
+async function showQuality(b) {
+  const box = $("pq"); box.className = "hint"; box.replaceChildren(T("chosen")); lastQuality = null;
+  try {
+    const q = await measureQuality(b); lastQuality = q; const issues = qualityIssues(q);
+    if (b !== blob) return;
+    box.replaceChildren(...(issues.length ? issues.map(k => el("div", { class: "q-warn" }, "⚠ " + T(k))) : [el("span", { class: "q-ok" }, T("q_ok2"))]));
+  } catch (e) { /* contrôle facultatif */ }
+}
+function resetCapture() {
+  blob = null; thumb = null; lastQuality = null;
+  if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+  $("preview").hidden = true; $("go").disabled = true; $("result").hidden = true;
 }
 function setStatus(msg, err) { const s = $("status"); s.hidden = !msg; s.textContent = msg || ""; s.className = "status" + (err ? " err" : ""); }
 function setCameraStatus(msg, err) {
@@ -205,6 +303,7 @@ function closeCamera() {
     cameraStream.getTracks().forEach(track => track.stop());
     cameraStream = null;
   }
+  $("camera-tools").hidden = true; $("torch").hidden = true; $("zoom").hidden = true; $("torch").setAttribute("aria-pressed", "false");
   const video = $("camera-video");
   video.pause();
   video.srcObject = null;
@@ -253,15 +352,17 @@ async function openCamera() {
   }
 
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { exact: "environment" } },
-      audio: false
-    });
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: "environment" } }, audio: false }); }
+    catch (err) {      // pas de caméra « arrière » déclarée (ordinateur, certains téléphones) : on prend la meilleure caméra disponible
+      if (err && (err.name === "OverconstrainedError" || err.name === "NotFoundError")) stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      else throw err;
+    }
     if (requestId !== cameraRequestId) {
       stream.getTracks().forEach(track => track.stop());
       return;
     }
-    cameraStream = stream;
+    cameraStream = stream; setupCameraTools();
     const video = $("camera-video");
     const showPreview = () => {
       cameraMetadataHandler = null;
@@ -290,7 +391,19 @@ async function openCamera() {
   }
 }
 
+function setupCameraTools() {
+  const track = cameraStream && cameraStream.getVideoTracks()[0];
+  let caps = {}; try { caps = (track && track.getCapabilities && track.getCapabilities()) || {}; } catch (e) {}
+  const torch = !!caps.torch, zoom = !!(caps.zoom && caps.zoom.max > caps.zoom.min);
+  $("torch").hidden = !torch; $("zoom").hidden = !zoom; $("camera-tools").hidden = !(torch || zoom);
+  if (zoom) { const z = $("zoom"); z.min = caps.zoom.min; z.max = caps.zoom.max; z.step = caps.zoom.step || 0.1; z.value = (track.getSettings && track.getSettings().zoom) || caps.zoom.min; }
+}
+async function applyTrack(c) {
+  const track = cameraStream && cameraStream.getVideoTracks()[0]; if (!track) return false;
+  try { await track.applyConstraints({ advanced: [c] }); return true; } catch (e) { return false; }
+}
 async function capturePhoto() {
+  buzz(15);
   const video = $("camera-video");
   if (!cameraStream || !video.videoWidth || !video.videoHeight) return;
   const scale = Math.min(1, MAX_SIDE / Math.max(video.videoWidth, video.videoHeight));
@@ -314,20 +427,60 @@ async function capturePhoto() {
 }
 
 // ---- Analyse -------------------------------------------------------------------------------------------------
-async function analyze() {
-  if (!blob) return;
-  $("go").disabled = true; setStatus(T("sending")); $("result").hidden = true;
+async function callApi(b, m, c) {
   const fd = new FormData();
-  fd.append("file", blob, "photo.jpg"); fd.append("mode", mode); fd.append("culture", $("culture").value);
+  fd.append("file", b, "photo.jpg"); fd.append("mode", m); fd.append("culture", c || "");
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
     const r = await fetch(API + "/predict", { method: "POST", body: fd, signal: ctl.signal });
-    if (!r.ok) { let d = ""; try { d = (await r.json()).detail; } catch (e) {} throw new Error(T("err_api") + (d || r.status)); }
-    const data = await r.json(); setStatus(""); showResult(data); saveHistory(data);
+    if (!r.ok) { let d = ""; try { d = (await r.json()).detail; } catch (e) {} const err = new Error(T("err_api") + (d || r.status)); err.http = true; throw err; }
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+const cultureLabel = code => cultures[code] || code || "";
+function showProgress(on) { $("progress").hidden = !on; }
+async function analyze() {
+  if (!blob) return;
+  const ctx = { blob, thumb, mode, culture: $("culture").value }; ctx.cultureLabel = cultureLabel(ctx.culture);
+  $("go").disabled = true; setStatus(T("sending")); showProgress(true); $("result").hidden = true;
+  try {
+    const data = await callApi(ctx.blob, ctx.mode, ctx.culture);
+    setStatus(""); const entry = await saveHistory(data, ctx); showResult(data, ctx, entry); buzz([20, 40, 20]);
     if (!Object.keys(cultures).length) loadCultures();
   } catch (e) {
-    setStatus(e.name === "TypeError" || e.name === "AbortError" ? T("err_net") : e.message, true);
-  } finally { clearTimeout(timer); $("go").disabled = false; }
+    if (e.name === "TypeError" || !navigator.onLine) {                 // pas de réseau : on garde la photo
+      try { await enqueue(ctx); setStatus(T("queued")); resetCapture(); } catch (e2) { setStatus(T("err_net"), true); }
+    } else setStatus(e.name === "AbortError" ? T("err_net") : e.message, true);
+  } finally { showProgress(false); $("go").disabled = !blob; }
+}
+async function enqueue(ctx) {
+  await dbPut("queue", { id: uid(), t: Date.now(), blob: ctx.blob, mode: ctx.mode, culture: ctx.culture, cultureLabel: ctx.cultureLabel, thumb: ctx.thumb });
+  await renderPending();
+}
+let syncing = false;
+async function syncQueue() {
+  if (syncing || !navigator.onLine) return;
+  syncing = true;                                                  // verrou posé tout de suite (évite un double envoi si « online » se déclenche deux fois)
+  let items = []; try { items = await dbAll("queue"); } catch (e) { syncing = false; return; }
+  if (!items.length) { syncing = false; return; }
+  await renderPending(true); let ok = 0;
+  for (const it of items.sort((a, b) => a.t - b.t)) {
+    if (it.err) continue;
+    try { const d = await callApi(it.blob, it.mode, it.culture); await saveHistory(d, it); await dbDel("queue", it.id); ok++; }
+    catch (e) { if (e.http) { it.err = e.message; await dbPut("queue", it); } else break; }
+  }
+  syncing = false; await renderPending(); if (ok) { toast(T("synced").replace("{n}", ok)); buzz(20); }
+}
+async function renderPending(busy) {
+  const box = $("pending"); let items = []; try { items = await dbAll("queue"); } catch (e) {}
+  const badge = $("hist-badge"); badge.hidden = !items.length; badge.textContent = items.length;
+  box.hidden = !items.length; if (!items.length) return;
+  box.replaceChildren(el("h3", {}, "⏳ " + T("pending_t") + " (" + items.length + ")"), ...(busy ? [el("p", { class: "hint" }, T("syncing"))] : []),
+    ...items.sort((a, b) => a.t - b.t).map(it => el("div", { class: "p-item" },
+      it.thumb ? el("img", { src: it.thumb, alt: "" }) : null,
+      el("div", { class: "grow" }, [it.cultureLabel, new Date(it.t).toLocaleString(lang)].filter(Boolean).join(" · "), el("br"), it.err ? T("sync_err") + it.err : T("pending_wait")),
+      el("button", { class: "btn small", type: "button", onclick: async () => { delete it.err; await dbPut("queue", it); syncQueue(); } }, T("pending_now")),
+      el("button", { class: "btn small danger", type: "button", onclick: async () => { await dbDel("queue", it.id); renderPending(); } }, T("pending_del")))));
 }
 
 // ---- Affichage du résultat -----------------------------------------------------------------------------------
@@ -343,9 +496,21 @@ function styleNiveau(d) {
   if (d.niveau === "classe") return d.categorie === "Aucun symptôme reconnu" ? "sain" : "";
   return { probable: "probable", hesitation: "probable", famille: "cause", groupe: "cause", aucun: "aucun" }[d.niveau] || "aucun";
 }
-function showResult(d) {
+function bareMsg(d) { return (d.message || "").split("\n⚠")[0]; }
+function shareText(titre, culture, msg) { return ["🌿 " + T("share_title") + " — " + titre + (culture ? " (" + culture + ")" : ""), msg, T("share_foot")].filter(Boolean).join("\n"); }
+async function shareResult(titre, culture, msg, photo) {
+  const text = shareText(titre, culture, msg);
+  try {
+    const data = { title: T("share_title"), text };
+    if (photo && navigator.canShare && navigator.canShare({ files: [new File([photo], "sene.jpg", { type: "image/jpeg" })] })) data.files = [new File([photo], "sene.jpg", { type: "image/jpeg" })];
+    if (navigator.share) { await navigator.share(data); return; }
+  } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast(T("shared_copied")); } catch (e) { toast(text); }
+}
+function showResult(d, ctx, entry) {
   const box = $("result"); box.hidden = false;
-  const pct = Math.max(0, Math.min(100, Math.round((d.confidence || 0) * 100)));
+  const p = d.niveau === "groupe" ? (d.groupe || {}).proba : d.niveau === "famille" ? (d.famille || {}).proba : d.confidence;
+  const pct = Math.max(0, Math.min(100, Math.round((p || 0) * 100)));
   const card = el("div", { class: "res " + styleNiveau(d) },
     el("span", { class: "tag" }, T("lv_" + d.niveau)),
     d.categorie && d.categorie !== "—" ? el("span", { class: "tag" }, d.categorie) : null,
@@ -362,30 +527,104 @@ function showResult(d) {
   if (q.niveau && q.niveau !== "bonne" && ((q.problemes || []).length || (q.conseils || []).length)) {
     card.append(el("p", { class: "warn" }, "📷 " + T("quality") + " : " + [...(q.problemes || []), ...(q.conseils || [])].join(" ")));
   }
-  card.append(el("button", { class: "btn small", onclick: () => { $("preview").hidden = true; blob = null; $("go").disabled = true; box.hidden = true; window.scrollTo(0, 0); } }, T("newp")));
+  if (["aucun", "groupe", "famille", "hesitation"].includes(d.niveau)) {
+    card.append(el("b", {}, T("next_t")), el("ul", { class: "next" }, ...["tips_focus", "tips_light", "tips_context"].map(k => el("li", {}, T(k)))));
+  }
+  const titre = titreResultat(d);
+  card.append(el("div", { class: "actions" },
+    el("button", { class: "btn small", type: "button", onclick: () => shareResult(titre, ctx.cultureLabel, bareMsg(d), ctx.blob) }, "↗ " + T("share")),
+    el("button", { class: "btn small", type: "button", onclick: () => { resetCapture(); window.scrollTo(0, 0); openCamera(); } }, "📸 " + T("newp"))));
+  if (entry) card.append(feedbackBlock(entry));
   box.replaceChildren(card);
   card.scrollIntoView({ behavior: "smooth", block: "start" });
-  if (d.api_version) $("ver").textContent = "API " + d.api_version;
+  if (d.api_version) { apiVersion = d.api_version; $("ver").textContent = "v" + APP_VERSION + " · API " + apiVersion; }
 }
 
 // ---- Historique (sur l'appareil) -----------------------------------------------------------------------------
-function saveHistory(d) {
-  const h = store(HIST_KEY) || [];
-  h.unshift({ t: Date.now(), titre: titreResultat(d), niveau: d.niveau, culture: cultures[$("culture").value] || $("culture").value || "", msg: (d.message || "").split("\n⚠")[0], thumb });
-  store(HIST_KEY, h.slice(0, HIST_MAX));
-  renderHistory();
+const slim = d => ({ niveau: d.niveau, message: bareMsg(d), categorie: d.categorie, fiabilite: d.fiabilite, confidence: d.confidence, top3: (d.top3 || []).slice(0, 3),
+  avertissements: d.avertissements || [], groupe: d.groupe, famille: d.famille, api_version: d.api_version });
+const readHist = () => (store(HIST_KEY) || []).map(x => { x.id = x.id || String(x.t); return x; });
+async function saveHistory(d, ctx) {
+  const id = uid(), h = readHist();
+  const e = { id, t: ctx.t || Date.now(), titre: titreResultat(d), niveau: d.niveau, culture: ctx.cultureLabel || "", cultureCode: ctx.culture || "", mode: ctx.mode,
+    msg: bareMsg(d), thumb: ctx.thumb, res: slim(d) };
+  try { if (ctx.blob) await dbPut("photos", { id, blob: ctx.blob }); } catch (err) {}
+  h.unshift(e);
+  for (const x of h.splice(HIST_MAX)) { try { await dbDel("photos", x.id); } catch (err) {} }
+  store(HIST_KEY, h); renderHistory(); return e;
 }
 function renderHistory() {
-  const h = store(HIST_KEY) || [], box = $("hlist");
-  if (!h.length) { box.replaceChildren(el("p", { class: "hint" }, T("hist_empty"))); return; }
-  box.replaceChildren(...h.map(x => el("div", { class: "h-item" },
+  const h = readHist(), box = $("hlist");
+  if (!h.length) { box.replaceChildren(el("div", { class: "empty" }, el("b", {}, "🗂️"), T("hist_empty"))); return; }
+  box.replaceChildren(...h.map(x => el("button", { class: "h-item n-" + x.niveau, type: "button", onclick: () => openDetail(x.id) },
     x.thumb ? el("img", { src: x.thumb, alt: "" }) : null,
-    el("div", {}, el("b", {}, x.titre), el("small", {}, [T("lv_" + x.niveau), x.culture, new Date(x.t).toLocaleString(lang)].filter(Boolean).join(" · ")))
-  )));
+    el("div", { class: "grow" }, el("b", {}, x.titre, x.fb ? el("span", { class: "fb-tag" }, { ok: "👍", ko: "👎", "?": "❔" }[x.fb]) : null),
+      el("small", {}, [T("lv_" + x.niveau), x.culture, new Date(x.t).toLocaleString(lang)].filter(Boolean).join(" · "))),
+    el("span", { class: "chev", "aria-hidden": "true" }, "›"))));
 }
+function setFeedback(id, v) { const h = readHist(), e = h.find(x => x.id === id); if (!e) return; e.fb = v; store(HIST_KEY, h); renderHistory(); }
+function feedbackBlock(entry) {
+  const wrap = el("div", {}, el("b", {}, T("fb_q"))), row = el("div", { class: "fb" }), thanks = el("p", { class: "hint" }, "");
+  const cur = (readHist().find(x => x.id === entry.id) || {}).fb;
+  for (const [v, k] of [["ok", "fb_yes"], ["ko", "fb_no"], ["?", "fb_unsure"]]) {
+    const b = el("button", { type: "button", class: cur === v ? "on" : "" }, T(k));
+    b.addEventListener("click", () => { setFeedback(entry.id, v); row.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); thanks.textContent = T("fb_thanks"); buzz(10); });
+    row.append(b);
+  }
+  wrap.append(row, thanks); return wrap;
+}
+let sheetUrl = null;
+function closeSheet() { $("sheet").hidden = true; document.body.classList.remove("sheet-open"); if (sheetUrl) { URL.revokeObjectURL(sheetUrl); sheetUrl = null; } }
+async function openDetail(id) {
+  const e = readHist().find(x => x.id === id); if (!e) return;
+  let photo = null; try { const r = await dbGet("photos", id); photo = r && r.blob; } catch (err) {}
+  if (sheetUrl) URL.revokeObjectURL(sheetUrl);
+  sheetUrl = photo ? URL.createObjectURL(photo) : null;
+  const r = e.res || {};
+  const body = el("div", {},
+    (sheetUrl || e.thumb) ? el("img", { class: "big", src: sheetUrl || e.thumb, alt: "" }) : null,
+    el("h2", { id: "sheet-title" }, e.titre),
+    el("div", {}, el("span", { class: "tag" }, T("lv_" + e.niveau)), r.categorie && r.categorie !== "—" ? el("span", { class: "tag" }, r.categorie) : null,
+      r.fiabilite ? el("span", { class: "tag" }, T("reliab") + " : " + r.fiabilite) : null, e.culture ? el("span", { class: "tag" }, e.culture) : null,
+      el("span", { class: "tag" }, new Date(e.t).toLocaleString(lang))),
+    el("p", {}, r.message || e.msg || ""),
+    ...(r.avertissements || []).map(w => el("p", { class: "warn" }, "⚠ " + w)),
+    (r.top3 || []).length > 1 ? el("div", {}, el("b", {}, T("detail_alts")), ...r.top3.slice(1).map(x => el("div", { class: "alt" }, el("span", {}, x.display_name || x.disease), el("span", {}, x.confidence_pct)))) : null,
+    el("div", { style: "margin-top:12px" }, feedbackBlock(e)),
+    el("div", { class: "row2" },
+      el("button", { class: "btn small", type: "button", onclick: () => shareResult(e.titre, e.culture, r.message || e.msg, photo) }, "↗ " + T("share")),
+      el("button", { class: "btn small danger", type: "button", onclick: async () => {
+        const h = readHist().filter(x => x.id !== id); store(HIST_KEY, h); try { await dbDel("photos", id); } catch (err) {} closeSheet(); renderHistory(); } }, "🗑 " + T("del"))),
+    el("button", { class: "btn small", type: "button", style: "width:100%", onclick: closeSheet }, T("close")));
+  $("sheet-body").replaceChildren(body); $("sheet").hidden = false; document.body.classList.add("sheet-open");
+}
+function exportCsv() {
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = [["date", "culture", "mode", "niveau", "resultat", "categorie", "fiabilite", "confiance", "retour"]].concat(readHist().map(x => [
+    new Date(x.t).toISOString(), x.culture, x.mode, x.niveau, x.titre, (x.res || {}).categorie, (x.res || {}).fiabilite, (x.res || {}).confidence, x.fb || ""]));
+  const url = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\n")], { type: "text/csv;charset=utf-8" }));
+  const a = el("a", { href: url, download: "sene_historique.csv" }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ---- Installation ----------------------------------------------------------------------------------------------
+let installEvt = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+function installDismissed() { const t = Number(store(INSTALL_KEY) || 0); return Date.now() - t < 7 * 864e5; }
+function maybeShowInstall() { if (isStandalone() || installDismissed() || !(installEvt || isIos())) return; $("install-yes").hidden = !installEvt; $("install").hidden = false; }
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; maybeShowInstall(); });
+addEventListener("appinstalled", () => { $("install").hidden = true; installEvt = null; });
 
 // ---- Branchements ---------------------------------------------------------------------------------------------
 $("cam").addEventListener("change", onFile); $("gal").addEventListener("change", onFile); $("go").addEventListener("click", analyze);
+$("retake").addEventListener("click", () => { resetCapture(); openCamera(); });
+$("torch").addEventListener("click", async () => { const on = $("torch").getAttribute("aria-pressed") !== "true"; if (await applyTrack({ torch: on })) $("torch").setAttribute("aria-pressed", String(on)); });
+$("zoom").addEventListener("input", () => applyTrack({ zoom: Number($("zoom").value) }));
+$("hexport").addEventListener("click", exportCsv);
+$("sheet").addEventListener("click", e => { if (e.target === $("sheet")) closeSheet(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+$("install-yes").addEventListener("click", async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $("install").hidden = true; });
+$("install-no").addEventListener("click", () => { store(INSTALL_KEY, Date.now()); $("install").hidden = true; });
 $("open-camera").addEventListener("click", openCamera);
 $("close-camera").addEventListener("click", () => { closeCamera(); $("open-camera").focus(); });
 $("camera-fallback").addEventListener("click", () => $("cam").click());
@@ -414,7 +653,8 @@ function tab(view) {
     button.tabIndex = active ? 0 : -1;
   }
   for (const [name, panel] of Object.entries(views)) panel.hidden = name !== view;
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); closeSheet(); buzz(8);
+  if (view === "hist") renderPending();
 }
 navTabs.forEach((button, index) => {
   button.addEventListener("click", () => tab(button.dataset.view));
@@ -438,6 +678,16 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", closeCamera);
 $("hclear").addEventListener("click", () => { store(HIST_KEY, []); renderHistory(); });
-function net() { $("off").hidden = navigator.onLine; } addEventListener("online", net); addEventListener("offline", net); net();
-if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-applyLang(); loadCultures();
+function net() { $("off").hidden = navigator.onLine; } addEventListener("online", () => { net(); loadCultures(); syncQueue(); }); addEventListener("offline", net); net();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncQueue(); });
+if ("serviceWorker" in navigator) {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) toast(T("update_msg"), { label: T("update_btn"), fn: () => location.reload() }); });
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+applyLang(); loadCultures(); renderPending(); setTimeout(syncQueue, 1500);
+{ // raccourcis de l'icône : ?action=camera et #hist
+  const p = new URLSearchParams(location.search);
+  if (location.hash === "#hist") tab("hist");
+  else if (p.get("action") === "camera") setTimeout(openCamera, 300);
+}
