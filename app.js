@@ -5,7 +5,7 @@ const STREAMLIT = "https://sene-disease.streamlit.app";
 const COMMUNITY_URL = `${STREAMLIT}/community_page`;
 const ASSISTANT_URL = `${STREAMLIT}/assistant_page`;
 const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 60, HIST_KEY = "sene_hist_v1", LANG_KEY = "sene_lang", INSTALL_KEY = "sene_install_dismiss";
-const APP_VERSION = "2.5.0";
+const APP_VERSION = "2.6.0";
 // Seuils provisoires du contrôle de photo sur l'appareil (conseil seulement, jamais bloquant) : à calibrer sur de vraies photos de terrain.
 const Q = { lapMin: 30, darkMax: 55, brightMin: 215, minSide: 600 };
 
@@ -137,6 +137,7 @@ const I18N = {
     full: "Version complète (Streamlit)", offline: "Pas de connexion : l'analyse nécessite Internet.",
     lv_classe: "Diagnostic", lv_probable: "Probable", lv_hesitation: "À départager", lv_famille: "Cause probable", lv_groupe: "Cause probable", lv_aucun: "Je ne sais pas",
     sain: "Aucun symptôme reconnu", reliab: "Fiabilité", culture: "Culture", alts: "Autres possibilités", quality: "Qualité de la photo", newp: "Nouvelle photo",
+    diagnosis_heading: "Diagnostic", reference_images: "Photos de comparaison", reference_images_pending: "Les photos de référence seront ajoutées ici dès qu’elles seront disponibles.", disease_sheet: "Fiche descriptive", disease_sheet_pending: "La fiche descriptive de cette maladie ou de ce ravageur est en préparation.",
     q_ok: "Photo de bonne qualité.", chosen: "Photo prête."
   },
   en: {
@@ -265,6 +266,7 @@ const I18N = {
     full: "Full version (Streamlit)", offline: "No connection: analysis needs Internet.",
     lv_classe: "Diagnosis", lv_probable: "Probable", lv_hesitation: "Undecided", lv_famille: "Probable cause", lv_groupe: "Probable cause", lv_aucun: "I don't know",
     sain: "No symptom recognized", reliab: "Reliability", culture: "Crop", alts: "Other possibilities", quality: "Photo quality", newp: "New photo",
+    diagnosis_heading: "Diagnosis", reference_images: "Comparison photos", reference_images_pending: "Reference photos will appear here when they are available.", disease_sheet: "Descriptive guide", disease_sheet_pending: "The descriptive guide for this disease or pest is being prepared.",
     q_ok: "Good quality photo.", chosen: "Photo ready."
   }
 };
@@ -752,6 +754,7 @@ function showResult(d, ctx, entry) {
   const p = d.niveau === "groupe" ? (d.groupe || {}).proba : d.niveau === "famille" ? (d.famille || {}).proba : d.confidence;
   const pct = Math.max(0, Math.min(100, Math.round((p || 0) * 100)));
   const card = el("div", { class: "res " + styleNiveau(d) },
+    el("h2", { class: "result-page-title" }, T("diagnosis_heading")),
     el("span", { class: "tag" }, T("lv_" + d.niveau)),
     d.categorie && d.categorie !== "—" ? el("span", { class: "tag" }, d.categorie) : null,
     d.fiabilite ? el("span", { class: "tag" }, T("reliab") + " : " + d.fiabilite) : null,
@@ -770,6 +773,18 @@ function showResult(d, ctx, entry) {
   if (["aucun", "groupe", "famille", "hesitation"].includes(d.niveau)) {
     card.append(el("b", {}, T("next_t")), el("ul", { class: "next" }, ...["tips_focus", "tips_light", "tips_context"].map(k => el("li", {}, T(k)))));
   }
+  const referenceImages = Array.isArray(d.reference_images)
+    ? d.reference_images.slice(0, 4).filter(image => image && typeof image.url === "string" && /^https?:\/\//i.test(image.url))
+    : [];
+  card.append(el("section", { class: "result-section" },
+    el("h3", {}, T("reference_images")),
+    referenceImages.length
+      ? el("div", { class: "reference-grid" }, ...referenceImages.map(image =>
+          el("figure", {}, el("img", { src: image.url, alt: image.label || titre }), image.label ? el("figcaption", {}, image.label) : null)))
+      : el("p", { class: "hint" }, T("reference_images_pending"))));
+  card.append(el("section", { class: "result-section" },
+    el("h3", {}, T("disease_sheet")),
+    el("p", { class: "hint" }, T("disease_sheet_pending"))));
   const titre = titreResultat(d);
   card.append(el("div", { class: "actions" },
     el("button", { class: "btn small", type: "button", onclick: () => shareResult(titre, ctx.cultureLabel, bareMsg(d), ctx.blob) }, "↗ " + T("share")),
