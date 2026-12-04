@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sènè">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header>
@@ -102,6 +102,36 @@
     <div id="status" class="status" hidden></div>
   </section>
 
+  <section class="tools-home" aria-labelledby="tools-heading">
+    <h2 id="tools-heading" data-i="tools_dashboard_title"></h2>
+    <div class="tools-tile-grid">
+      <button class="tools-tile" type="button" data-tool-open="fertilizer">
+        <span class="tile-icon" aria-hidden="true">🌱</span><span data-i="tools_tile_fertilizer"></span>
+      </button>
+      <button class="tools-tile" type="button" data-tool-open="pesticide">
+        <span class="tile-icon" aria-hidden="true">🧴</span><span data-i="tools_tile_pesticide"></span>
+      </button>
+      <button class="tools-tile" type="button" data-tool-open="farming">
+        <span class="tile-icon" aria-hidden="true">🧮</span><span data-i="tools_tile_farming"></span>
+      </button>
+    </div>
+    <h2 class="library-heading" data-i="tools_library_heading"></h2>
+    <div class="library-tile-grid">
+      <button class="library-tile" type="button" data-tool-open="crops">
+        <span data-i="tools_library_crops"></span><i aria-hidden="true">🌿</i>
+      </button>
+      <button class="library-tile library-tile-tall" type="button" data-tool-open="pests">
+        <span data-i="tools_library_pests"></span><i aria-hidden="true">🐛</i>
+      </button>
+      <button class="library-tile library-tile-tall" type="button" data-tool-open="tips">
+        <span data-i="tools_library_tips"></span><i aria-hidden="true">🌱</i>
+      </button>
+      <button class="library-tile" type="button" data-tool-open="alerts">
+        <span data-i="tools_library_alerts"></span><i aria-hidden="true">⚠️</i>
+      </button>
+    </div>
+  </section>
+
   <section id="result" hidden></section>
 
   <section class="limits">
@@ -142,13 +172,67 @@
   </section>
 </main>
 
+<main id="v-tools" role="tabpanel" aria-labelledby="tab-diag" hidden>
+  <button id="tools-back" class="btn small" type="button" data-i="tools_back"></button>
+  <h1 id="tools-detail-title"></h1>
+  <p class="intro" data-i="tools_intro"></p>
+  <section class="card tools-card" data-tool-panel="fertilizer">
+    <h2 data-i="tools_fertilizer_title"></h2>
+    <p class="hint" data-i="tools_fertilizer_note"></p>
+    <label for="fert-crop" data-i="tools_crop"></label>
+    <select id="fert-crop"></select>
+    <label for="fert-area" data-i="tools_area"></label>
+    <div class="input-unit"><input id="fert-area" type="number" min="0" step="0.1" inputmode="decimal"><span>ha</span></div>
+    <label for="fert-stage" data-i="tools_stage"></label>
+    <select id="fert-stage" data-options="stage"></select>
+    <label for="fert-product" data-i="tools_fertilizer_product"></label>
+    <input id="fert-product" type="text" autocomplete="off">
+    <div class="notice" data-i="tools_no_calculation"></div>
+  </section>
+
+  <section class="card tools-card" data-tool-panel="inputs">
+    <h2 data-i="tools_input_title"></h2>
+    <p class="hint" data-i="tools_input_note"></p>
+    <label for="input-crop" data-i="tools_crop"></label>
+    <select id="input-crop"></select>
+    <label for="input-kind" data-i="tools_product_kind"></label>
+    <select id="input-kind" data-options="product"></select>
+    <label for="active-ingredient" data-i="tools_active_ingredient"></label>
+    <input id="active-ingredient" type="text" autocomplete="off">
+    <label for="water-volume" data-i="tools_water"></label>
+    <div class="input-unit"><input id="water-volume" type="number" min="0" step="0.5" inputmode="decimal"><span>L</span></div>
+    <label for="sprayer-type" data-i="tools_sprayer"></label>
+    <select id="sprayer-type" data-options="sprayer"></select>
+    <label for="tank-volume" data-i="tools_tank"></label>
+    <select id="tank-volume" data-options="tank"></select>
+    <div id="custom-tank-wrap" hidden>
+      <label for="custom-tank" data-i="tools_custom_tank"></label>
+      <div class="input-unit"><input id="custom-tank" type="number" min="0" step="0.5" inputmode="decimal"><span>L</span></div>
+    </div>
+    <label for="treated-area" data-i="tools_area"></label>
+    <div class="input-unit"><input id="treated-area" type="number" min="0" step="0.1" inputmode="decimal"><span>ha</span></div>
+    <div class="notice" data-i="tools_no_recommendation"></div>
+  </section>
+
+  <section class="card tools-card" data-tool-panel="library">
+    <h2 data-i="tools_library_title"></h2>
+    <p class="hint" data-i="tools_library_note"></p>
+    <label for="library-search" data-i="tools_search_crop"></label>
+    <input id="library-search" type="search" autocomplete="off">
+    <div id="crop-library" class="crop-library"></div>
+  </section>
+  <section id="tool-placeholder" class="card tools-card" data-tool-panel="placeholder" hidden>
+    <p id="tool-placeholder-message" class="hint"></p>
+  </section>
+</main>
+
 <footer>
   <a id="full" href="https://sene-disease.streamlit.app/" target="_blank" rel="noopener" data-i="full"></a>
   <span id="ver"></span>
 </footer>
 
 <nav role="tablist" aria-label="Sènè Disease">
-  <button id="tab-diag" class="on" role="tab" aria-selected="true" aria-controls="v-diag" data-view="diag">
+  <button id="tab-diag" class="on" role="tab" aria-selected="true" aria-controls="v-diag v-tools" data-view="diag">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7.5 16.5c0-5 3-8 9-9 0 6-3 9-8.200 9zM7.500 16.500l5-5"/></svg>
     <span data-i="tab_diag"></span>
   </button>
@@ -166,11 +250,25 @@
   </button>
 </nav>
 
+<div id="photo-review" class="photo-review" hidden role="dialog" aria-modal="true" data-i-aria="review_photo">
+  <button id="review-close" class="review-close" type="button" data-i-aria="close_aria">×</button>
+  <img id="review-image" alt="">
+  <div class="review-quality" id="review-quality"></div>
+  <button id="review-confirm" class="review-confirm" type="button" data-i-aria="confirm_photo"><span aria-hidden="true">✓</span></button>
+</div>
+<div id="analysis-overlay" class="analysis-overlay" hidden role="status" aria-live="polite">
+  <img id="analysis-image" alt="">
+  <div class="analysis-shade"></div>
+  <div class="analysis-message">
+    <span class="analysis-spinner" aria-hidden="true"></span>
+    <strong id="analysis-step"></strong>
+  </div>
+</div>
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
   <div class="sheet-card"><div class="sheet-handle"></div><div id="sheet-body"></div></div>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="off" hidden data-i="offline"></div>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

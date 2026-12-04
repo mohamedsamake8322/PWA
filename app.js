@@ -5,7 +5,7 @@ const STREAMLIT = "https://sene-disease.streamlit.app";
 const COMMUNITY_URL = `${STREAMLIT}/community_page`;
 const ASSISTANT_URL = `${STREAMLIT}/assistant_page`;
 const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 60, HIST_KEY = "sene_hist_v1", LANG_KEY = "sene_lang", INSTALL_KEY = "sene_install_dismiss";
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.3.0";
 // Seuils provisoires du contrôle de photo sur l'appareil (conseil seulement, jamais bloquant) : à calibrer sur de vraies photos de terrain.
 const Q = { lapMin: 30, darkMax: 55, brightMin: 215, minSide: 600 };
 
@@ -14,6 +14,70 @@ const I18N = {
   fr: {
     tab_diag: "Diagnostic", tab_hist: "Historique",
     tab_community: "Communauté", tab_assistant: "Assistance",
+    tools_dashboard_title: "Outils",
+    tools_tile_fertilizer: "Calculateur d’engrais",
+    tools_tile_pesticide: "Calculateur de pesticides",
+    tools_tile_farming: "Calculateur agricole",
+    tools_library_heading: "Bibliothèque",
+    tools_library_crops: "Cultures",
+    tools_library_pests: "Ravageurs & maladies",
+    tools_library_tips: "Conseils de culture",
+    tools_library_alerts: "Alertes ravageurs & maladies",
+    tools_back: "Retour",
+    tools_farming_pending: "Le calculateur agricole sera conçu après définition des données et des méthodes à valider.",
+    tools_pests_pending: "Les fiches sur les ravageurs et maladies seront ajoutées après validation de sources agricoles fiables.",
+    tools_tips_pending: "Les conseils de culture seront ajoutés après validation pour chaque culture et région.",
+    tools_alerts_pending: "Les alertes locales seront ajoutées lorsque des sources régionales fiables seront disponibles.",
+    tools_intro: "Des outils agricoles sont en préparation. Les calculs seront activés après validation des données locales et des sources officielles.",
+    tools_fertilizer_title: "🌱 Préparer un calcul d’engrais",
+    tools_fertilizer_note: "Renseignez le contexte de la culture. Aucun dosage n’est calculé pour le moment.",
+    tools_crop: "Culture",
+    tools_area: "Surface concernée",
+    tools_stage: "Stade de la culture",
+    tools_fertilizer_product: "Engrais envisagé (facultatif)",
+    tools_no_calculation: "🚧 Calcul indisponible : les besoins et doses par culture doivent être vérifiés avec des données agronomiques locales.",
+    tools_input_title: "🧪 Préparer un calcul d’intrants",
+    tools_input_note: "Ces champs servent à cadrer le futur outil. Ils ne constituent pas une recommandation d’utilisation.",
+    tools_product_kind: "Type de produit",
+    tools_active_ingredient: "Matière active (si connue)",
+    tools_water: "Volume d’eau à préparer",
+    tools_sprayer: "Type de pulvérisateur",
+    tools_tank: "Capacité de la cuve",
+    tools_custom_tank: "Autre capacité",
+    tools_no_recommendation: "⚠️ Aucun produit, dosage ou traitement n’est recommandé. Vérifiez l’homologation locale, l’étiquette et les consignes d’un technicien.",
+    tools_library_title: "📚 Bibliothèque des cultures",
+    tools_library_note: "La liste actuelle est un point de départ, pas un inventaire complet. Les fiches seront ajoutées après vérification de sources fiables pour chaque région.",
+    tools_search_crop: "Rechercher une culture",
+    tools_crop_pending: "Fiche en préparation",
+    tools_library_empty: "Les cultures disponibles apparaîtront ici dès que la liste sera chargée.",
+    confirm_photo: "Valider cette photo et lancer l’analyse",
+    review_photo: "Vérifier la photo",
+    analysis_step_1: "Préparation de la photo…",
+    analysis_step_2: "Analyse des éléments visibles…",
+    analysis_step_3: "Recherche des pistes de diagnostic…",
+    analysis_step_4: "Préparation des résultats…",
+    opt_crop_unknown: "Choisir une culture",
+    opt_stage_unknown: "Choisir un stade",
+    opt_stage_seedling: "Semis / jeune plant",
+    opt_stage_growth: "Croissance végétative",
+    opt_stage_flowering: "Floraison",
+    opt_stage_fruiting: "Formation des fruits / récolte",
+    opt_product_unknown: "Choisir un type",
+    opt_product_fertilizer: "Engrais",
+    opt_product_crop_protection: "Produit de protection des cultures",
+    opt_product_adjuvant: "Adjuvant",
+    opt_product_other: "Autre",
+    opt_sprayer_unknown: "Choisir un pulvérisateur",
+    opt_sprayer_knapsack: "À dos manuel",
+    opt_sprayer_motorized: "À dos motorisé",
+    opt_sprayer_boom: "Pulvérisateur à rampe",
+    opt_sprayer_other: "Autre",
+    opt_tank_unknown: "Choisir la capacité",
+    opt_tank_15: "15 L",
+    opt_tank_16: "16 L",
+    opt_tank_20: "20 L",
+    opt_tank_25: "25 L",
+    opt_tank_custom: "Autre",
     install_title: "Installer Sènè Disease", install_btn: "Installer", install_later: "Plus tard",
     install_ios: "Sur iPhone : touchez Partager, puis « Sur l'écran d'accueil ».", install_sub: "Accès direct depuis l'écran d'accueil, en plein écran.",
     update_msg: "Nouvelle version installée.", update_btn: "Recharger",
@@ -71,6 +135,70 @@ const I18N = {
   en: {
     tab_diag: "Diagnosis", tab_hist: "History",
     tab_community: "Community", tab_assistant: "Assistant",
+    tools_dashboard_title: "Tools",
+    tools_tile_fertilizer: "Fertilizer calculator",
+    tools_tile_pesticide: "Pesticide calculator",
+    tools_tile_farming: "Farming calculator",
+    tools_library_heading: "Library",
+    tools_library_crops: "Crops",
+    tools_library_pests: "Pests & diseases",
+    tools_library_tips: "Cultivation tips",
+    tools_library_alerts: "Pests & disease alerts",
+    tools_back: "Back",
+    tools_farming_pending: "The farming calculator will be designed after its data and methods have been defined and validated.",
+    tools_pests_pending: "Pest and disease guides will be added after reliable agricultural sources have been validated.",
+    tools_tips_pending: "Cultivation tips will be added after validation for each crop and region.",
+    tools_alerts_pending: "Local alerts will be added when reliable regional sources are available.",
+    tools_intro: "Agricultural tools are in preparation. Calculations will be enabled after local data and official sources are validated.",
+    tools_fertilizer_title: "🌱 Prepare a fertilizer calculation",
+    tools_fertilizer_note: "Enter the crop context. No application rate is calculated yet.",
+    tools_crop: "Crop",
+    tools_area: "Area concerned",
+    tools_stage: "Crop growth stage",
+    tools_fertilizer_product: "Planned fertilizer (optional)",
+    tools_no_calculation: "🚧 Calculation unavailable: crop requirements and rates must be verified with local agronomic data.",
+    tools_input_title: "🧪 Prepare an input calculation",
+    tools_input_note: "These fields help scope the future tool. They are not a use recommendation.",
+    tools_product_kind: "Product type",
+    tools_active_ingredient: "Active ingredient (if known)",
+    tools_water: "Water volume to prepare",
+    tools_sprayer: "Sprayer type",
+    tools_tank: "Tank capacity",
+    tools_custom_tank: "Other capacity",
+    tools_no_recommendation: "⚠️ No product, dose, or treatment is recommended. Check local registration, the label, and guidance from a qualified technician.",
+    tools_library_title: "📚 Crop library",
+    tools_library_note: "The current list is a starting point, not a complete inventory. Guides will be added after checking reliable sources for each region.",
+    tools_search_crop: "Search crops",
+    tools_crop_pending: "Guide in preparation",
+    tools_library_empty: "Available crops will appear here when the list is loaded.",
+    confirm_photo: "Confirm this photo and start analysis",
+    review_photo: "Review photo",
+    analysis_step_1: "Preparing the photo…",
+    analysis_step_2: "Examining visible features…",
+    analysis_step_3: "Looking for diagnostic possibilities…",
+    analysis_step_4: "Preparing the results…",
+    opt_crop_unknown: "Choose a crop",
+    opt_stage_unknown: "Choose a growth stage",
+    opt_stage_seedling: "Seedling",
+    opt_stage_growth: "Vegetative growth",
+    opt_stage_flowering: "Flowering",
+    opt_stage_fruiting: "Fruit development / harvest",
+    opt_product_unknown: "Choose a type",
+    opt_product_fertilizer: "Fertilizer",
+    opt_product_crop_protection: "Crop-protection product",
+    opt_product_adjuvant: "Adjuvant",
+    opt_product_other: "Other",
+    opt_sprayer_unknown: "Choose a sprayer",
+    opt_sprayer_knapsack: "Manual knapsack",
+    opt_sprayer_motorized: "Motorized knapsack",
+    opt_sprayer_boom: "Boom sprayer",
+    opt_sprayer_other: "Other",
+    opt_tank_unknown: "Choose a capacity",
+    opt_tank_15: "15 L",
+    opt_tank_16: "16 L",
+    opt_tank_20: "20 L",
+    opt_tank_25: "25 L",
+    opt_tank_custom: "Other",
     install_title: "Install Sènè Disease", install_btn: "Install", install_later: "Later",
     install_ios: "On iPhone: tap Share, then “Add to Home Screen”.", install_sub: "One tap from your home screen, full screen.",
     update_msg: "New version installed.", update_btn: "Reload",
@@ -185,14 +313,65 @@ function applyLang() {
   $("assistant-link").href = ASSISTANT_URL;
   renderHistory(); renderPending();
   fillCultures();
+  fillToolOptions();
+  renderCropLibrary();
 }
 
 // ---- Cultures ------------------------------------------------------------------------------------------------
 function fillCultures() {
   const sel = $("culture"), cur = sel.value;
   sel.replaceChildren(el("option", { value: "" }, T("culture_any")));
-  Object.entries(cultures).sort((a, b) => a[1].localeCompare(b[1], lang)).forEach(([k, v]) => sel.append(el("option", { value: k }, v)));
+  Object.entries(cultures).sort((a, b) => cultureName(a[0], a[1]).localeCompare(cultureName(b[0], b[1]), lang)).forEach(([k, v]) => sel.append(el("option", { value: k }, cultureName(k, v))));
   sel.value = cur;
+  fillToolOptions();
+  renderCropLibrary();
+}
+function cultureName(code, label) {
+  if (lang === "fr") return label || code.replace(/_/g, " ");
+  const known = { batol_gourd: "Bottle gourd", blackgram: "Black gram" };
+  if (Object.prototype.hasOwnProperty.call(known, code)) return known[code];
+  return code.replace(/_/g, " ").replace(/\b[a-z]/g, letter => letter.toUpperCase());
+}
+function setOptions(select, options, selected) {
+  select.replaceChildren(...options.map(([value, label]) => el("option", { value }, label)));
+  if (options.some(([value]) => value === selected)) select.value = selected;
+}
+function fillToolOptions() {
+  const cropOptions = [["", T("opt_crop_unknown")], ...Object.entries(cultures)
+    .map(([code, label]) => [code, cultureName(code, label)])
+    .sort((a, b) => a[1].localeCompare(b[1], lang))];
+  for (const id of ["fert-crop", "input-crop"]) {
+    const select = $(id);
+    if (!select) continue;
+    setOptions(select, cropOptions, select.value);
+  }
+  const optionsByType = {
+    stage: [["", "opt_stage_unknown"], ["seedling", "opt_stage_seedling"], ["growth", "opt_stage_growth"], ["flowering", "opt_stage_flowering"], ["fruiting", "opt_stage_fruiting"]],
+    product: [["", "opt_product_unknown"], ["fertilizer", "opt_product_fertilizer"], ["crop_protection", "opt_product_crop_protection"], ["adjuvant", "opt_product_adjuvant"], ["other", "opt_product_other"]],
+    sprayer: [["", "opt_sprayer_unknown"], ["manual_knapsack", "opt_sprayer_knapsack"], ["motorized_knapsack", "opt_sprayer_motorized"], ["boom", "opt_sprayer_boom"], ["other", "opt_sprayer_other"]],
+    tank: [["", "opt_tank_unknown"], ["15", "opt_tank_15"], ["16", "opt_tank_16"], ["20", "opt_tank_20"], ["25", "opt_tank_25"], ["custom", "opt_tank_custom"]]
+  };
+  document.querySelectorAll("select[data-options]").forEach(select => {
+    const choices = optionsByType[select.dataset.options] || [];
+    setOptions(select, choices.map(([value, key]) => [value, T(key)]), select.value);
+  });
+  const customTank = $("custom-tank-wrap");
+  if (customTank) customTank.hidden = $("tank-volume").value !== "custom";
+}
+function renderCropLibrary() {
+  const box = $("crop-library");
+  if (!box) return;
+  const query = ($("library-search").value || "").trim().toLocaleLowerCase(lang);
+  const entries = Object.entries(cultures)
+    .filter(([code, label]) => `${code} ${cultureName(code, label)}`.toLocaleLowerCase(lang).includes(query))
+    .sort((a, b) => cultureName(a[0], a[1]).localeCompare(cultureName(b[0], b[1]), lang));
+  if (!entries.length) {
+    box.replaceChildren(el("p", { class: "hint" }, T("tools_library_empty")));
+    return;
+  }
+  box.replaceChildren(...entries.map(([code, label]) => el("article", { class: "crop-guide" },
+    el("span", { class: "crop-guide-icon", "aria-hidden": "true" }, "🌿"),
+    el("div", {}, el("h3", {}, cultureName(code, label)), el("p", {}, T("tools_crop_pending"))))));
 }
 async function loadCultures() {
   try {
@@ -238,6 +417,7 @@ async function usePhoto(file, fromCamera) {
     $("pimg").src = previewUrl; $("preview").hidden = false; showQuality(blob);
     $("go").disabled = false; $("result").hidden = true; setStatus("");
     closeCamera();
+    openPhotoReview();
   } catch (e) {
     if (fromCamera) setCameraStatus(T("capture_error"), true);
     else setStatus(T("err_api") + e.message, true);
@@ -274,15 +454,36 @@ function qualityIssues(q) {
 }
 async function showQuality(b) {
   const box = $("pq"); box.className = "hint"; box.replaceChildren(T("chosen")); lastQuality = null;
+  $("review-quality").textContent = T("chosen");
   try {
     const q = await measureQuality(b); lastQuality = q; const issues = qualityIssues(q);
     if (b !== blob) return;
     box.replaceChildren(...(issues.length ? issues.map(k => el("div", { class: "q-warn" }, "⚠ " + T(k))) : [el("span", { class: "q-ok" }, T("q_ok2"))]));
+    $("review-quality").textContent = issues.length ? issues.map(key => T(key)).join(" · ") : T("q_ok2");
   } catch (e) { /* contrôle facultatif */ }
+}
+function openPhotoReview() {
+  if (!previewUrl) return;
+  $("review-image").src = previewUrl;
+  $("analysis-image").src = previewUrl;
+  $("review-quality").textContent = $("pq").textContent || T("chosen");
+  $("photo-review").hidden = false;
+  document.body.classList.add("photo-review-open");
+  $("review-confirm").focus();
+}
+function closePhotoReview() {
+  $("photo-review").hidden = true;
+  document.body.classList.remove("photo-review-open");
+}
+function showAnalysisOverlay(on) {
+  const overlay = $("analysis-overlay");
+  overlay.hidden = !on;
+  document.body.classList.toggle("analysis-open", on);
 }
 function resetCapture() {
   blob = null; thumb = null; lastQuality = null;
   if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+  closePhotoReview();
   $("preview").hidden = true; $("go").disabled = true; $("result").hidden = true;
 }
 function setStatus(msg, err) { const s = $("status"); s.hidden = !msg; s.textContent = msg || ""; s.className = "status" + (err ? " err" : ""); }
@@ -437,21 +638,44 @@ async function callApi(b, m, c) {
     return await r.json();
   } finally { clearTimeout(timer); }
 }
-const cultureLabel = code => cultures[code] || code || "";
+const cultureLabel = code => cultureName(code, cultures[code]) || code || "";
 function showProgress(on) { $("progress").hidden = !on; }
 async function analyze() {
   if (!blob) return;
   const ctx = { blob, thumb, mode, culture: $("culture").value }; ctx.cultureLabel = cultureLabel(ctx.culture);
+  let analysisSucceeded = false;
+  closePhotoReview();
+  $("analysis-image").src = previewUrl || "";
+  const steps = ["analysis_step_1", "analysis_step_2", "analysis_step_3", "analysis_step_4"];
+  let stepIndex = 0;
+  $("analysis-step").textContent = T(steps[stepIndex]);
+  const stepTimer = setInterval(() => {
+    stepIndex = (stepIndex + 1) % steps.length;
+    $("analysis-step").textContent = T(steps[stepIndex]);
+  }, 1800);
+  showAnalysisOverlay(true);
   $("go").disabled = true; setStatus(T("sending")); showProgress(true); $("result").hidden = true;
   try {
     const data = await callApi(ctx.blob, ctx.mode, ctx.culture);
     setStatus(""); const entry = await saveHistory(data, ctx); showResult(data, ctx, entry); buzz([20, 40, 20]);
+    analysisSucceeded = true;
     if (!Object.keys(cultures).length) loadCultures();
   } catch (e) {
     if (e.name === "TypeError" || !navigator.onLine) {                 // pas de réseau : on garde la photo
       try { await enqueue(ctx); setStatus(T("queued")); resetCapture(); } catch (e2) { setStatus(T("err_net"), true); }
     } else setStatus(e.name === "AbortError" ? T("err_net") : e.message, true);
-  } finally { showProgress(false); $("go").disabled = !blob; }
+  } finally {
+    clearInterval(stepTimer);
+    showAnalysisOverlay(false);
+    showProgress(false);
+    $("go").disabled = !blob;
+    if (analysisSucceeded) {
+      requestAnimationFrame(() => $("result").scrollIntoView({
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start"
+      }));
+    }
+  }
 }
 async function enqueue(ctx) {
   await dbPut("queue", { id: uid(), t: Date.now(), blob: ctx.blob, mode: ctx.mode, culture: ctx.culture, cultureLabel: ctx.cultureLabel, thumb: ctx.thumb });
@@ -630,6 +854,10 @@ $("close-camera").addEventListener("click", () => { closeCamera(); $("open-camer
 $("camera-fallback").addEventListener("click", () => $("cam").click());
 $("gallery-open").addEventListener("click", () => { closeCamera(); $("gal").click(); });
 $("capture-photo").addEventListener("click", capturePhoto);
+$("review-close").addEventListener("click", () => { closePhotoReview(); $("go").focus(); });
+$("review-confirm").addEventListener("click", analyze);
+$("tank-volume").addEventListener("change", fillToolOptions);
+$("library-search").addEventListener("input", renderCropLibrary);
 $("tips-open").addEventListener("click", () => {
   const isOpen = $("tips-panel").hidden;
   $("tips-panel").hidden = !isOpen;
@@ -642,12 +870,35 @@ const views = {
   diag: $("v-diag"),
   hist: $("v-hist"),
   community: $("v-community"),
-  assistant: $("v-assistant")
+  assistant: $("v-assistant"),
+  tools: $("v-tools")
 };
+const toolViews = {
+  fertilizer: { title: "tools_tile_fertilizer", panel: "fertilizer" },
+  pesticide: { title: "tools_tile_pesticide", panel: "inputs" },
+  farming: { title: "tools_tile_farming", note: "tools_farming_pending" },
+  crops: { title: "tools_library_crops", panel: "library" },
+  pests: { title: "tools_library_pests", note: "tools_pests_pending" },
+  tips: { title: "tools_library_tips", note: "tools_tips_pending" },
+  alerts: { title: "tools_library_alerts", note: "tools_alerts_pending" }
+};
+function openToolsPanel(tool) {
+  const selected = toolViews[tool];
+  if (!selected) return;
+  $("tools-detail-title").textContent = T(selected.title);
+  $("tool-placeholder-message").textContent = selected.note ? T(selected.note) : "";
+  const panel = selected.panel || "placeholder";
+  document.querySelectorAll("[data-tool-panel]").forEach(section => {
+    section.hidden = section.dataset.toolPanel !== panel;
+  });
+  if (tool === "pesticide") $("input-kind").value = "crop_protection";
+  tab("tools");
+}
 function tab(view) {
   if (!$("camera-panel").hidden) closeCamera();
+  const selectedView = view === "tools" ? "diag" : view;
   for (const button of navTabs) {
-    const active = button.dataset.view === view;
+    const active = button.dataset.view === selectedView;
     button.classList.toggle("on", active);
     button.setAttribute("aria-selected", String(active));
     button.tabIndex = active ? 0 : -1;
@@ -670,6 +921,10 @@ navTabs.forEach((button, index) => {
     tab(navTabs[next].dataset.view);
   });
 });
+document.querySelectorAll("[data-tool-open]").forEach(button => {
+  button.addEventListener("click", () => openToolsPanel(button.dataset.toolOpen));
+});
+$("tools-back").addEventListener("click", () => tab("diag"));
 $("camera-panel").addEventListener("click", event => {
     if (event.target === $("camera-panel")) closeCamera();
 });
