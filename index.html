@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sènè">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header>
@@ -197,8 +197,21 @@
     <select id="input-crop"></select>
     <label for="input-kind" data-i="tools_product_kind"></label>
     <select id="input-kind" data-options="product"></select>
+    <label for="target-pest" data-i="tools_target_pest"></label>
+    <input id="target-pest" type="text" autocomplete="off">
+    <label for="country-region" data-i="tools_country_region"></label>
+    <input id="country-region" type="text" autocomplete="country-name">
+    <label for="product-name" data-i="tools_product_name"></label>
+    <input id="product-name" type="text" autocomplete="off">
+    <label for="registration-number" data-i="tools_registration_number"></label>
+    <input id="registration-number" type="text" autocomplete="off">
     <label for="active-ingredient" data-i="tools_active_ingredient"></label>
     <input id="active-ingredient" type="text" autocomplete="off">
+    <label for="product-formulation" data-i="tools_formulation"></label>
+    <input id="product-formulation" type="text" autocomplete="off">
+    <label for="label-rate" data-i="tools_label_rate"></label>
+    <input id="label-rate" type="text" autocomplete="off" aria-describedby="label-rate-help">
+    <small id="label-rate-help" class="field-help" data-i="tools_label_rate_help"></small>
     <label for="water-volume" data-i="tools_water"></label>
     <div class="input-unit"><input id="water-volume" type="number" min="0" step="0.5" inputmode="decimal"><span>L</span></div>
     <label for="sprayer-type" data-i="tools_sprayer"></label>
@@ -269,6 +282,6 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="off" hidden data-i="offline"></div>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

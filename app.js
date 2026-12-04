@@ -5,7 +5,7 @@ const STREAMLIT = "https://sene-disease.streamlit.app";
 const COMMUNITY_URL = `${STREAMLIT}/community_page`;
 const ASSISTANT_URL = `${STREAMLIT}/assistant_page`;
 const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 60, HIST_KEY = "sene_hist_v1", LANG_KEY = "sene_lang", INSTALL_KEY = "sene_install_dismiss";
-const APP_VERSION = "2.3.0";
+const APP_VERSION = "2.4.0";
 // Seuils provisoires du contrôle de photo sur l'appareil (conseil seulement, jamais bloquant) : à calibrer sur de vraies photos de terrain.
 const Q = { lapMin: 30, darkMax: 55, brightMin: 215, minSide: 600 };
 
@@ -16,7 +16,7 @@ const I18N = {
     tab_community: "Communauté", tab_assistant: "Assistance",
     tools_dashboard_title: "Outils",
     tools_tile_fertilizer: "Calculateur d’engrais",
-    tools_tile_pesticide: "Calculateur de pesticides",
+    tools_tile_pesticide: "Calcul d’insecticide",
     tools_tile_farming: "Calculateur agricole",
     tools_library_heading: "Bibliothèque",
     tools_library_crops: "Cultures",
@@ -36,10 +36,17 @@ const I18N = {
     tools_stage: "Stade de la culture",
     tools_fertilizer_product: "Engrais envisagé (facultatif)",
     tools_no_calculation: "🚧 Calcul indisponible : les besoins et doses par culture doivent être vérifiés avec des données agronomiques locales.",
-    tools_input_title: "🧪 Préparer un calcul d’intrants",
-    tools_input_note: "Ces champs servent à cadrer le futur outil. Ils ne constituent pas une recommandation d’utilisation.",
+    tools_input_title: "🧪 Préparer un calcul d’insecticide",
+    tools_input_note: "Renseignez les informations de la culture, du ravageur et de l’étiquette. Aucun dosage n’est calculé tant que les références locales ne sont pas vérifiées.",
     tools_product_kind: "Type de produit",
+    tools_target_pest: "Ravageur ciblé (si connu)",
+    tools_country_region: "Pays ou région d’utilisation",
+    tools_product_name: "Nom commercial exact du produit",
+    tools_registration_number: "Numéro d’homologation (si indiqué)",
     tools_active_ingredient: "Matière active (si connue)",
+    tools_formulation: "Formulation et concentration (selon l’étiquette)",
+    tools_label_rate: "Dose inscrite sur l’étiquette (saisie de référence uniquement)",
+    tools_label_rate_help: "Recopiez l’unité telle qu’elle apparaît sur l’étiquette. Cette application ne la valide pas et ne calcule pas de dose.",
     tools_water: "Volume d’eau à préparer",
     tools_sprayer: "Type de pulvérisateur",
     tools_tank: "Capacité de la cuve",
@@ -137,7 +144,7 @@ const I18N = {
     tab_community: "Community", tab_assistant: "Assistant",
     tools_dashboard_title: "Tools",
     tools_tile_fertilizer: "Fertilizer calculator",
-    tools_tile_pesticide: "Pesticide calculator",
+    tools_tile_pesticide: "Insecticide calculation",
     tools_tile_farming: "Farming calculator",
     tools_library_heading: "Library",
     tools_library_crops: "Crops",
@@ -157,10 +164,17 @@ const I18N = {
     tools_stage: "Crop growth stage",
     tools_fertilizer_product: "Planned fertilizer (optional)",
     tools_no_calculation: "🚧 Calculation unavailable: crop requirements and rates must be verified with local agronomic data.",
-    tools_input_title: "🧪 Prepare an input calculation",
-    tools_input_note: "These fields help scope the future tool. They are not a use recommendation.",
+    tools_input_title: "🧪 Prepare an insecticide calculation",
+    tools_input_note: "Enter the crop, target pest, and product-label details. No dose is calculated until local references have been verified.",
     tools_product_kind: "Product type",
+    tools_target_pest: "Target pest (if known)",
+    tools_country_region: "Country or region of use",
+    tools_product_name: "Exact product trade name",
+    tools_registration_number: "Registration number (if shown)",
     tools_active_ingredient: "Active ingredient (if known)",
+    tools_formulation: "Formulation and concentration (from the label)",
+    tools_label_rate: "Rate printed on the label (reference only)",
+    tools_label_rate_help: "Copy the units exactly as printed. This app does not validate the label or calculate a dose.",
     tools_water: "Water volume to prepare",
     tools_sprayer: "Sprayer type",
     tools_tank: "Tank capacity",
