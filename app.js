@@ -5,7 +5,7 @@ const STREAMLIT = "https://sene-disease.streamlit.app";
 const COMMUNITY_URL = `${STREAMLIT}/community_page`;
 const ASSISTANT_URL = `${STREAMLIT}/assistant_page`;
 const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 60, HIST_KEY = "sene_hist_v1", LANG_KEY = "sene_lang", INSTALL_KEY = "sene_install_dismiss";
-const APP_VERSION = "2.4.0";
+const APP_VERSION = "2.5.0";
 // Seuils provisoires du contrôle de photo sur l'appareil (conseil seulement, jamais bloquant) : à calibrer sur de vraies photos de terrain.
 const Q = { lapMin: 30, darkMax: 55, brightMin: 215, minSide: 600 };
 
@@ -426,6 +426,7 @@ async function usePhoto(file, fromCamera) {
   try {
     const p = await prepare(file);
     blob = p.out; thumb = p.dataUrl;
+    document.body.classList.add("photo-selected");
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = URL.createObjectURL(blob);
     $("pimg").src = previewUrl; $("preview").hidden = false; showQuality(blob);
@@ -496,6 +497,7 @@ function showAnalysisOverlay(on) {
 }
 function resetCapture() {
   blob = null; thumb = null; lastQuality = null;
+  document.body.classList.remove("photo-selected");
   if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
   closePhotoReview();
   $("preview").hidden = true; $("go").disabled = true; $("result").hidden = true;
