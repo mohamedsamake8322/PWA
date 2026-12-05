@@ -5,7 +5,7 @@ const STREAMLIT = "https://sene-disease.streamlit.app";
 const COMMUNITY_URL = `${STREAMLIT}/community_page`;
 const ASSISTANT_URL = `${STREAMLIT}/assistant_page`;
 const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 60, HIST_KEY = "sene_hist_v1", LANG_KEY = "sene_lang", INSTALL_KEY = "sene_install_dismiss";
-const APP_VERSION = "2.6.0";
+const APP_VERSION = "2.7.0";
 // Seuils provisoires du contrôle de photo sur l'appareil (conseil seulement, jamais bloquant) : à calibrer sur de vraies photos de terrain.
 const Q = { lapMin: 30, darkMax: 55, brightMin: 215, minSide: 600 };
 
@@ -726,13 +726,41 @@ async function renderPending(busy) {
 }
 
 // ---- Affichage du résultat -----------------------------------------------------------------------------------
+// Noms scientifiques : l'API (>= 4.3.0) fournit scientific_name / taxon_rank / scientific_italic. Sans eux (ancienne API
+// ou historique ancien), on retombe sur le nom courant. Italique uniquement pour genre/espèce (le CSS gère .plain).
+const nomDe = x => {
+  if (!x) return null;
+  const common = x.display_name || x.disease || "";
+  const sci = x.scientific_name || "";
+  return { sci, it: x.scientific_italic !== false, rank: x.taxon_rank || "", common: common && common.toLowerCase() !== sci.toLowerCase() ? common : "" };
+};
+function nomsResultat(d) {
+  const n = d.niveau;
+  if (n === "classe") return d.categorie === "Aucun symptôme reconnu" ? [] : [nomDe(d)].filter(Boolean);
+  if (n === "probable" || n === "hesitation") return (d.top3 || []).slice(0, n === "probable" ? 1 : 2).map(nomDe);
+  return [];
+}
+const nomTexte = o => o.sci ? o.sci + (o.common ? " (" + o.common + ")" : "") : o.common;
+function nomNode(o) {
+  if (!o.sci) return el("span", { class: "common-only" }, o.common);
+  return el("span", { class: "nm" },
+    el("span", { class: "sci" + (o.it ? "" : " plain") }, o.sci),
+    o.rank && o.rank !== "espèce" ? el("span", { class: "rank" }, o.rank) : null,
+    o.common ? el("small", { class: "common" }, o.common) : null);
+}
 function titreResultat(d) {
   const n = d.niveau;
-  if (n === "classe") return d.categorie === "Aucun symptôme reconnu" ? T("sain") : (d.display_name || T("lv_classe"));
-  if (n === "probable" || n === "hesitation") return (d.top3 || []).slice(0, n === "probable" ? 1 : 2).map(x => x.display_name || x.disease).join(" / ") || T("lv_" + n);
+  if (n === "classe") return d.categorie === "Aucun symptôme reconnu" ? T("sain") : (nomsResultat(d).map(nomTexte).join(" / ") || T("lv_classe"));
+  if (n === "probable" || n === "hesitation") return nomsResultat(d).map(nomTexte).filter(Boolean).join(" / ") || T("lv_" + n);
   if (n === "groupe") return (d.groupe && d.groupe.nom) || T("lv_groupe");
   if (n === "famille") return (d.famille && d.famille.nom) || T("lv_famille");
   return T("lv_aucun");
+}
+// Titre affiché (éléments) : nom scientifique en titre, nom courant dessous ; texte simple si aucun nom scientifique.
+function titreNode(d, names) {
+  const ns = (names || nomsResultat(d)).filter(o => o && (o.sci || o.common));
+  if (!ns.length || (d.niveau === "classe" && d.categorie === "Aucun symptôme reconnu")) return titreResultat(d);
+  return el("span", { class: "names" }, ...ns.map(o => el("span", { class: "name-item" }, nomNode(o))));
 }
 function styleNiveau(d) {
   if (d.niveau === "classe") return d.categorie === "Aucun symptôme reconnu" ? "sain" : "";
@@ -753,18 +781,19 @@ function showResult(d, ctx, entry) {
   const box = $("result"); box.hidden = false;
   const p = d.niveau === "groupe" ? (d.groupe || {}).proba : d.niveau === "famille" ? (d.famille || {}).proba : d.confidence;
   const pct = Math.max(0, Math.min(100, Math.round((p || 0) * 100)));
+  const titre = titreResultat(d);
   const card = el("div", { class: "res " + styleNiveau(d) },
     el("h2", { class: "result-page-title" }, T("diagnosis_heading")),
     el("span", { class: "tag" }, T("lv_" + d.niveau)),
     d.categorie && d.categorie !== "—" ? el("span", { class: "tag" }, d.categorie) : null,
     d.fiabilite ? el("span", { class: "tag" }, T("reliab") + " : " + d.fiabilite) : null,
-    el("h2", {}, titreResultat(d)),
+    el("h2", { class: "res-title" }, titreNode(d)),
     d.niveau !== "aucun" ? el("div", { class: "bar" }, el("i", { style: "width:" + pct + "%" })) : null,
     el("p", {}, (d.message || "").split("\n⚠")[0]),
     ...(d.avertissements || []).map(w => el("p", { class: "warn" }, "⚠ " + w))
   );
   if ((d.top3 || []).length > 1 && ["probable", "hesitation", "classe"].includes(d.niveau)) {
-    card.append(el("b", {}, T("alts")), ...d.top3.slice(1, 3).map(x => el("div", { class: "alt" }, el("span", {}, x.display_name || x.disease), el("span", {}, x.confidence_pct))));
+    card.append(el("b", {}, T("alts")), ...d.top3.slice(1, 3).map(x => el("div", { class: "alt" }, el("span", { class: "alt-name" }, nomNode(nomDe(x))), el("span", {}, x.confidence_pct))));
   }
   const q = d.qualite || {};
   if (q.niveau && q.niveau !== "bonne" && ((q.problemes || []).length || (q.conseils || []).length)) {
@@ -785,7 +814,6 @@ function showResult(d, ctx, entry) {
   card.append(el("section", { class: "result-section" },
     el("h3", {}, T("disease_sheet")),
     el("p", { class: "hint" }, T("disease_sheet_pending"))));
-  const titre = titreResultat(d);
   card.append(el("div", { class: "actions" },
     el("button", { class: "btn small", type: "button", onclick: () => shareResult(titre, ctx.cultureLabel, bareMsg(d), ctx.blob) }, "↗ " + T("share")),
     el("button", { class: "btn small", type: "button", onclick: () => { resetCapture(); window.scrollTo(0, 0); openCamera(); } }, "📸 " + T("newp"))));
@@ -796,12 +824,13 @@ function showResult(d, ctx, entry) {
 }
 
 // ---- Historique (sur l'appareil) -----------------------------------------------------------------------------
-const slim = d => ({ niveau: d.niveau, message: bareMsg(d), categorie: d.categorie, fiabilite: d.fiabilite, confidence: d.confidence, top3: (d.top3 || []).slice(0, 3),
+const slim = d => ({ niveau: d.niveau, message: bareMsg(d), categorie: d.categorie, fiabilite: d.fiabilite, confidence: d.confidence, top3: (d.top3 || []).slice(0, 3).map(x => ({ disease: x.disease, display_name: x.display_name, confidence_pct: x.confidence_pct, scientific_name: x.scientific_name, taxon_rank: x.taxon_rank, scientific_italic: x.scientific_italic })),
+  scientific_name: d.scientific_name, taxon_rank: d.taxon_rank, scientific_italic: d.scientific_italic, display_name: d.display_name,
   avertissements: d.avertissements || [], groupe: d.groupe, famille: d.famille, api_version: d.api_version });
 const readHist = () => (store(HIST_KEY) || []).map(x => { x.id = x.id || String(x.t); return x; });
 async function saveHistory(d, ctx) {
   const id = uid(), h = readHist();
-  const e = { id, t: ctx.t || Date.now(), titre: titreResultat(d), niveau: d.niveau, culture: ctx.cultureLabel || "", cultureCode: ctx.culture || "", mode: ctx.mode,
+  const e = { id, t: ctx.t || Date.now(), titre: titreResultat(d), noms: nomsResultat(d), niveau: d.niveau, culture: ctx.cultureLabel || "", cultureCode: ctx.culture || "", mode: ctx.mode,
     msg: bareMsg(d), thumb: ctx.thumb, res: slim(d) };
   try { if (ctx.blob) await dbPut("photos", { id, blob: ctx.blob }); } catch (err) {}
   h.unshift(e);
@@ -813,7 +842,7 @@ function renderHistory() {
   if (!h.length) { box.replaceChildren(el("div", { class: "empty" }, el("b", {}, "🗂️"), T("hist_empty"))); return; }
   box.replaceChildren(...h.map(x => el("button", { class: "h-item n-" + x.niveau, type: "button", onclick: () => openDetail(x.id) },
     x.thumb ? el("img", { src: x.thumb, alt: "" }) : null,
-    el("div", { class: "grow" }, el("b", {}, x.titre, x.fb ? el("span", { class: "fb-tag" }, { ok: "👍", ko: "👎", "?": "❔" }[x.fb]) : null),
+    el("div", { class: "grow" }, el("b", {}, (x.noms && x.noms.some(o => o.sci)) ? titreNode({ niveau: x.niveau }, x.noms) : x.titre, x.fb ? el("span", { class: "fb-tag" }, { ok: "👍", ko: "👎", "?": "❔" }[x.fb]) : null),
       el("small", {}, [T("lv_" + x.niveau), x.culture, new Date(x.t).toLocaleString(lang)].filter(Boolean).join(" · "))),
     el("span", { class: "chev", "aria-hidden": "true" }, "›"))));
 }
@@ -838,13 +867,13 @@ async function openDetail(id) {
   const r = e.res || {};
   const body = el("div", {},
     (sheetUrl || e.thumb) ? el("img", { class: "big", src: sheetUrl || e.thumb, alt: "" }) : null,
-    el("h2", { id: "sheet-title" }, e.titre),
+    el("h2", { id: "sheet-title", class: "res-title" }, (e.noms && e.noms.some(o => o.sci)) ? titreNode({ niveau: e.niveau }, e.noms) : e.titre),
     el("div", {}, el("span", { class: "tag" }, T("lv_" + e.niveau)), r.categorie && r.categorie !== "—" ? el("span", { class: "tag" }, r.categorie) : null,
       r.fiabilite ? el("span", { class: "tag" }, T("reliab") + " : " + r.fiabilite) : null, e.culture ? el("span", { class: "tag" }, e.culture) : null,
       el("span", { class: "tag" }, new Date(e.t).toLocaleString(lang))),
     el("p", {}, r.message || e.msg || ""),
     ...(r.avertissements || []).map(w => el("p", { class: "warn" }, "⚠ " + w)),
-    (r.top3 || []).length > 1 ? el("div", {}, el("b", {}, T("detail_alts")), ...r.top3.slice(1).map(x => el("div", { class: "alt" }, el("span", {}, x.display_name || x.disease), el("span", {}, x.confidence_pct)))) : null,
+    (r.top3 || []).length > 1 ? el("div", {}, el("b", {}, T("detail_alts")), ...r.top3.slice(1).map(x => el("div", { class: "alt" }, el("span", { class: "alt-name" }, nomNode(nomDe(x))), el("span", {}, x.confidence_pct)))) : null,
     el("div", { style: "margin-top:12px" }, feedbackBlock(e)),
     el("div", { class: "row2" },
       el("button", { class: "btn small", type: "button", onclick: () => shareResult(e.titre, e.culture, r.message || e.msg, photo) }, "↗ " + T("share")),
@@ -855,8 +884,8 @@ async function openDetail(id) {
 }
 function exportCsv() {
   const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-  const rows = [["date", "culture", "mode", "niveau", "resultat", "categorie", "fiabilite", "confiance", "retour"]].concat(readHist().map(x => [
-    new Date(x.t).toISOString(), x.culture, x.mode, x.niveau, x.titre, (x.res || {}).categorie, (x.res || {}).fiabilite, (x.res || {}).confidence, x.fb || ""]));
+  const rows = [["date", "culture", "mode", "niveau", "resultat", "nom_scientifique", "rang", "categorie", "fiabilite", "confiance", "retour"]].concat(readHist().map(x => [
+    new Date(x.t).toISOString(), x.culture, x.mode, x.niveau, x.titre, ((x.noms || [])[0] || {}).sci || "", ((x.noms || [])[0] || {}).rank || "", (x.res || {}).categorie, (x.res || {}).fiabilite, (x.res || {}).confidence, x.fb || ""]));
   const url = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\n")], { type: "text/csv;charset=utf-8" }));
   const a = el("a", { href: url, download: "sene_historique.csv" }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }

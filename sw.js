@@ -1,6 +1,6 @@
 // Coquille en cache ; réseau d'abord (en contournant le cache HTTP de GitHub Pages) pour recevoir vite les mises à jour.
 // Les analyses exigent Internet : hors ligne, l'application s'ouvre et met les photos en file d'attente.
-const CACHE = "sene-shell-v12";
+const CACHE = "sene-shell-v13";
 const SHELL = ["./", "./index.html", "./app.js", "./style.css", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

@@ -239,3 +239,13 @@ body.sheet-open{overflow:hidden}
 .btn.danger{color:var(--bad);border-color:var(--bad)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:430px){nav{gap:2px;padding-right:5px;padding-left:5px}nav button{font-size:.62rem;padding-right:1px;padding-left:1px}nav button svg{width:22px;height:22px}}
+
+/* Noms scientifiques (v2.7) */
+.res-title .names{display:block}.res-title .name-item{display:block;margin-bottom:6px}.res-title .name-item:last-child{margin-bottom:0}
+.nm{display:inline-block}.nm .sci,.sci{font-style:italic;font-weight:700}
+.sci.plain{font-style:normal}
+.nm .common{display:block;font-size:.78em;font-weight:400;color:var(--mut)}
+.nm .rank{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);font-size:.62em;font-weight:600;color:var(--mut);vertical-align:middle;font-style:normal}
+.alt-name .sci{font-weight:600}.alt-name .common{display:inline;margin-left:6px;font-size:.85em}
+.h-item b .nm{display:inline}.h-item b .nm .common{display:inline;margin-left:6px;font-size:.8em}
+.h-item b .name-item{display:inline}.h-item b .name-item+.name-item::before{content:" / "}
