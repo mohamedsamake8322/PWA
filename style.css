@@ -13,6 +13,10 @@ main:not([hidden]){animation:fade .22s ease-out}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .intro{color:var(--mut);margin:4px 0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.draft-settings summary{cursor:pointer;font-weight:650}
+.draft-settings[open] summary{margin-bottom:8px}
+.draft-settings p{margin:8px 0}
+.draft-settings input{font-size:.9rem}
 label{display:block;font-weight:600;margin:6px 0 4px;font-size:.92rem}
 select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:1rem}
 input{width:100%;min-height:44px;padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
@@ -67,6 +71,12 @@ input{width:100%;min-height:44px;padding:10px 11px;border-radius:10px;border:1px
 .res .result-page-title{margin:0 0 12px;font-size:.95rem;color:var(--mut)}
 .result-section{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .result-section h3{margin:0 0 8px;font-size:1rem}
+.output-table-wrap{overflow-x:auto}
+.model-output table{width:100%;min-width:520px;border-collapse:collapse;font-size:.82rem}
+.model-output th,.model-output td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.model-output th{color:var(--mut);font-weight:650}
+.output-class{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:nowrap}
+.draft-warning{font-weight:650}
 .reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .reference-grid figure{min-width:0;margin:0}
 .reference-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--bg)}

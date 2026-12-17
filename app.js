@@ -5,7 +5,7 @@ const STREAMLIT = "https://sene-disease.streamlit.app";
 const COMMUNITY_URL = `${STREAMLIT}/community_page`;
 const ASSISTANT_URL = `${STREAMLIT}/assistant_page`;
 const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 60, HIST_KEY = "sene_hist_v1", LANG_KEY = "sene_lang", INSTALL_KEY = "sene_install_dismiss";
-const APP_VERSION = "2.9.0";
+const APP_VERSION = "2.9.1";
 // Seuils provisoires du contrôle de photo sur l'appareil (conseil seulement, jamais bloquant) : à calibrer sur de vraies photos de terrain.
 const Q = { lapMin: 30, darkMax: 55, brightMin: 215, minSide: 600 };
 
@@ -26,7 +26,7 @@ const I18N = {
     fiche_view: "Voir la fiche", fiche_hide: "Masquer la fiche", fiche_for: "Fiche : ", fiche_loading: "Chargement de la fiche…", fiche_error: "Impossible de charger la fiche pour le moment. Réessayez avec une connexion Internet.",
     fiche_back: "← Retour à la liste", fiche_search: "Chercher un ravageur ou une maladie", fiche_none_match: "Aucune fiche ne correspond.",
     fs_desc: "Présentation", fs_stages: "Stades et aspect", fs_obs: "Comment l’observer", fs_symp: "Symptômes", fs_cond: "Conditions favorables", fs_dmg: "Dégâts", fs_prev: "Prévention et lutte sans produit", fs_chem: "Traitements",
-    fs_conf: "Confusions possibles", fs_src: "Sources", fs_valid: "Fiche relue par %p le %d", fs_cultures: "Cultures concernées",
+    fs_conf: "Confusions possibles", fs_src: "Sources", fs_valid: "Fiche relue par %p le %d", fs_cultures: "Cultures concernées", fs_todo: "À compléter / à vérifier",
     tools_back: "Retour",
     tools_farming_pending: "Le calculateur agricole sera conçu après définition des données et des méthodes à valider.",
     tools_pests_pending: "Les fiches sur les ravageurs et maladies seront ajoutées après validation de sources agricoles fiables.",
@@ -130,6 +130,18 @@ const I18N = {
     assistant_open: "Voir l'assistance",
     assistant_note: "Aucune recommandation de dosage n'est fournie sans source officielle vérifiée.",
     intro: "Prenez ou choisissez une photo pour obtenir une piste de diagnostic. Le résultat reste indicatif.",
+    model_outputs: "Sorties du modèle (classes et scores)", output_rank: "Rang", output_class: "Classe du modèle", output_name: "Nom affiché", output_score: "Score", output_guide: "Fiche publiée",
+    output_yes: "Oui", output_no: "Non",
+    draft_mode_title: "Aperçu de relecture (local, brouillons non validés)",
+    draft_mode_help: "Choisissez les fichiers JSON de brouillons pour voir leurs descriptions avec les sorties du modèle. Ils sont lus uniquement dans ce navigateur et ne sont ni envoyés ni publiés.",
+    draft_mode_files: "Fichiers à charger (par exemple fiches_redigees_v4.json et fiches_toutes.json)",
+    draft_mode_empty: "Aucun brouillon chargé. Les fiches validées de l’API restent prioritaires.",
+    draft_mode_loaded: "%n fiches brouillon chargées sur cet appareil.",
+    draft_mode_no_fiches: "Aucune fiche brouillon reconnue. Choisissez un JSON contenant des fiches « brouillon_a_valider ».",
+    draft_mode_error: "Impossible de charger les brouillons : %e",
+    draft_mode_clear: "Effacer l’aperçu local",
+    draft_label: "Aperçu brouillon : ",
+    draft_warning: "Brouillon non validé — aperçu réservé à la relecture; ne pas utiliser comme conseil agronomique.",
     mode_label: "Que voulez-vous analyser ?", m_auto: "Auto", m_disease: "Maladie", m_insect: "Insecte", m_all: "Tout",
     culture_label: "Culture (recommandé)", culture_any: "— Je ne sais pas / autre —",
     analyze: "Analyser la photo",
@@ -159,7 +171,7 @@ const I18N = {
     fiche_view: "View the guide", fiche_hide: "Hide the guide", fiche_for: "Guide: ", fiche_loading: "Loading the guide…", fiche_error: "The guide cannot be loaded right now. Try again with an Internet connection.",
     fiche_back: "← Back to the list", fiche_search: "Search a pest or disease", fiche_none_match: "No guide matches.",
     fs_desc: "Overview", fs_stages: "Stages and appearance", fs_obs: "How to observe it", fs_symp: "Symptoms", fs_cond: "Favourable conditions", fs_dmg: "Damage", fs_prev: "Prevention and non-chemical control", fs_chem: "Treatments",
-    fs_conf: "Possible confusions", fs_src: "Sources", fs_valid: "Reviewed by %p on %d", fs_cultures: "Crops concerned",
+    fs_conf: "Possible confusions", fs_src: "Sources", fs_valid: "Reviewed by %p on %d", fs_cultures: "Crops concerned", fs_todo: "To complete / verify",
     tools_back: "Back",
     tools_farming_pending: "The farming calculator will be designed after its data and methods have been defined and validated.",
     tools_pests_pending: "Pest and disease guides will be added after reliable agricultural sources have been validated.",
@@ -263,6 +275,18 @@ const I18N = {
     assistant_open: "View assistance",
     assistant_note: "No dosage recommendations are provided without verified official sources.",
     intro: "Take or choose a photo to get a diagnosis lead. The result is indicative only.",
+    model_outputs: "Model outputs (classes and scores)", output_rank: "Rank", output_class: "Model class", output_name: "Display name", output_score: "Score", output_guide: "Published guide",
+    output_yes: "Yes", output_no: "No",
+    draft_mode_title: "Review preview (local, unapproved drafts)",
+    draft_mode_help: "Choose draft JSON files to see their descriptions alongside model outputs. They are read only in this browser; they are not uploaded or published.",
+    draft_mode_files: "Files to load (for example fiches_redigees_v4.json and fiches_toutes.json)",
+    draft_mode_empty: "No drafts loaded. Approved API guides remain the default.",
+    draft_mode_loaded: "%n draft guide(s) loaded on this device.",
+    draft_mode_no_fiches: "No draft guides found. Choose JSON containing « brouillon_a_valider » fiches.",
+    draft_mode_error: "Could not load drafts: %e",
+    draft_mode_clear: "Clear local preview",
+    draft_label: "Draft preview: ",
+    draft_warning: "Unapproved draft — review preview only; do not use as agronomic advice.",
     mode_label: "What do you want to analyze?", m_auto: "Auto", m_disease: "Disease", m_insect: "Insect", m_all: "All",
     culture_label: "Crop (recommended)", culture_any: "— I don't know / other —",
     analyze: "Analyze photo",
@@ -281,6 +305,7 @@ const I18N = {
 let lang = (() => { try { return localStorage.getItem(LANG_KEY) || "fr"; } catch (e) { return "fr"; } })();
 if (!I18N[lang]) lang = "fr";
 const T = k => I18N[lang][k] || k;
+let draftFiches = new Map(), draftFicheError = null;
 
 // ---- Aides ---------------------------------------------------------------------------------------------------
 const $ = id => document.getElementById(id);
@@ -330,6 +355,9 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i]").forEach(n => { n.textContent = T(n.dataset.i); });
   document.querySelectorAll("[data-i-aria]").forEach(n => n.setAttribute("aria-label", T(n.dataset.iAria)));
+  if (draftFiches.size) setDraftStatus("draft_mode_loaded", draftFiches.size);
+  else if (draftFicheError) setDraftStatus("draft_mode_error", draftFicheError);
+  $("draft-clear").hidden = !draftFiches.size;
   $("lang").textContent = lang === "fr" ? "EN" : "FR";
   $("install-sub").textContent = isIos() ? T("install_ios") : T("install_sub");
   $("ver").textContent = "v" + APP_VERSION + (apiVersion ? " · API " + apiVersion : "");
@@ -786,6 +814,23 @@ async function shareResult(titre, culture, msg, photo) {
   } catch (e) { if (e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text); toast(T("shared_copied")); } catch (e) { toast(text); }
 }
+function modelOutputsTable(d) {
+  const rows = (d.top3 || []).slice(0, 3);
+  if (!rows.length) return null;
+  const header = el("thead", {}, el("tr", {},
+    el("th", {}, T("output_rank")), el("th", {}, T("output_class")),
+    el("th", {}, T("output_name")), el("th", {}, T("output_score")),
+    el("th", {}, T("output_guide"))));
+  const body = el("tbody", {}, ...rows.map((x, i) => el("tr", {},
+    el("td", {}, String(i + 1)),
+    el("td", { class: "output-class" }, x.disease || "—"),
+    el("td", {}, nomNode(nomDe(x))),
+    el("td", {}, x.confidence_pct || (typeof x.confidence === "number" ? Math.round(x.confidence * 100) + "%" : "—")),
+    el("td", {}, x.fiche_disponible ? T("output_yes") : T("output_no")))));
+  return el("section", { class: "model-output result-section" },
+    el("h3", {}, T("model_outputs")),
+    el("div", { class: "output-table-wrap" }, el("table", {}, header, body)));
+}
 function showResult(d, ctx, entry) {
   const box = $("result"); box.hidden = false;
   const p = d.niveau === "groupe" ? (d.groupe || {}).proba : d.niveau === "famille" ? (d.famille || {}).proba : d.confidence;
@@ -801,9 +846,8 @@ function showResult(d, ctx, entry) {
     el("p", {}, (d.message || "").split("\n⚠")[0]),
     ...(d.avertissements || []).map(w => el("p", { class: "warn" }, "⚠ " + w))
   );
-  if ((d.top3 || []).length > 1 && ["probable", "hesitation", "classe"].includes(d.niveau)) {
-    card.append(el("b", {}, T("alts")), ...d.top3.slice(1, 3).map(x => el("div", { class: "alt" }, el("span", { class: "alt-name" }, nomNode(nomDe(x))), el("span", {}, x.confidence_pct))));
-  }
+  const outputs = modelOutputsTable(d);
+  if (outputs) card.append(outputs);
   const q = d.qualite || {};
   if (q.niveau && q.niveau !== "bonne" && ((q.problemes || []).length || (q.conseils || []).length)) {
     card.append(el("p", { class: "warn" }, "📷 " + T("quality") + " : " + [...(q.problemes || []), ...(q.conseils || [])].join(" ")));
@@ -844,9 +888,48 @@ async function fetchFiche(classe) {
 }
 const safeUrl = u => (typeof u === "string" && /^https?:\/\//i.test(u)) ? u : null;
 function ficheSec(title, ...content) { return el("section", { class: "fiche-sec" }, el("h4", {}, title), ...content); }
-function renderFiche(f) {
+function ficheBloc(bloc) {
+  if (typeof bloc === "string") return bloc ? { texte: bloc, sources: [] } : null;
+  return bloc && typeof bloc === "object" && bloc.texte ? { texte: bloc.texte, sources: bloc.sources || [] } : null;
+}
+function ficheListe(blocs) { return Array.isArray(blocs) ? blocs.map(ficheBloc).filter(Boolean) : []; }
+function ficheBrouillonVue(classe, fiche) {
+  if (!fiche || fiche.statut_fiche !== "brouillon_a_valider") throw new Error("Fiche non brouillon");
+  const agent = fiche.agent || {}, noms = fiche.nom_affiche || {}, cites = new Set();
+  const noter = bloc => { if (bloc && Array.isArray(bloc.sources)) bloc.sources.forEach(id => cites.add(id)); return bloc; };
+  const noterListe = liste => liste.map(noter);
+  const nom = value => (value && typeof value === "object" ? value.texte : value) || null;
+  const symptomes = Array.isArray(fiche.symptomes) ? fiche.symptomes.filter(x => x && x.texte).map(x => ({ organe: x.organe, texte: x.texte, sources: x.sources || [] })) : [];
+  const stades = Array.isArray(fiche.stades) ? fiche.stades.filter(x => x && x.texte).map(x => ({ stade: x.stade, texte: x.texte, sources: x.sources || [] })) : [];
+  noterListe(symptomes); noterListe(stades);
+  const description = noter(ficheBloc(fiche.description));
+  const observation = noter(ficheBloc(fiche.observation));
+  const conditions = noter(ficheBloc(fiche.conditions_favorables));
+  const degats = noter(ficheBloc(fiche.degats));
+  const lutte = noter(ficheBloc(fiche.lutte_chimique_note));
+  const prevention = noterListe(ficheListe(fiche.prevention));
+  const confusions = noterListe(ficheListe(fiche.confusions));
+  const agentNote = ficheBloc(agent.note);
+  noter(agentNote);
+  const guideSources = (Array.isArray(fiche.sources) ? fiche.sources : []).filter(s => s && cites.has(s.id)).map(s => ({
+    id: s.id, titre: s.titre, url: s.url || null, licence: s.licence, consulte: s.consulte
+  }));
+  return {
+    disponible: true, classe, type: fiche.type,
+    nom: nom(noms[lang]) || nom(noms.fr) || classe,
+    nom_scientifique: agent.nom_scientifique, agent_groupe: agent.groupe,
+    agent_note: agentNote && agentNote.texte,
+    description, stades, observation, symptomes, conditions_favorables: conditions,
+    degats, prevention, lutte, confusions, sources: guideSources,
+    a_completer: Array.isArray(fiche.a_completer) ? fiche.a_completer.filter(x => typeof x === "string") : [], validation: fiche.validation || {},
+    note_langue: lang === "en" ? "The draft content is currently available in French only." : null,
+    avertissement: T("draft_warning")
+  };
+}
+function renderFiche(f, brouillon = false) {
   if (!f || !f.disponible) return el("p", { class: "hint" }, (f && f.message) || T("disease_sheet_pending"));
   const k = [];
+  if (brouillon) k.push(el("p", { class: "warn draft-warning" }, T("draft_warning")));
   k.push(el("h3", { class: "fiche-title" }, f.nom));
   if (f.nom_scientifique) k.push(el("p", { class: "fiche-sci" }, el("i", {}, f.nom_scientifique), f.agent_groupe ? " · " + f.agent_groupe : ""));
   if (f.agent_note) k.push(el("p", { class: "hint" }, f.agent_note));
@@ -861,31 +944,104 @@ function renderFiche(f) {
   if ((f.confusions || []).length) k.push(ficheSec(T("fs_conf"), el("ul", {}, ...f.confusions.map(s => el("li", {}, s.texte)))));
   if ((f.sources || []).length) k.push(ficheSec(T("fs_src"), el("ul", { class: "fiche-src" }, ...f.sources.map(s => el("li", {},
     safeUrl(s.url) ? el("a", { href: safeUrl(s.url), target: "_blank", rel: "noopener noreferrer" }, s.titre || s.url) : (s.titre || ""), s.licence ? el("small", {}, " — " + s.licence) : null)))));
+  if (brouillon && (f.a_completer || []).length) k.push(ficheSec(T("fs_todo"), el("ul", {}, ...f.a_completer.map(item => el("li", {}, item)))));
   if (f.validation && f.validation.par) k.push(el("p", { class: "hint" }, T("fs_valid").replace("%p", f.validation.par).replace("%d", f.validation.date || "")));
   if (f.note_langue) k.push(el("p", { class: "hint" }, f.note_langue));
-  if (f.avertissement) k.push(el("p", { class: "warn" }, f.avertissement));
-  return el("article", { class: "fiche" }, ...k);
+  if (f.avertissement && !brouillon) k.push(el("p", { class: "warn" }, f.avertissement));
+  return el("article", { class: "fiche" + (brouillon ? " draft-fiche" : "") }, ...k);
 }
 // Charge et affiche une fiche dans `zone` ; renvoie quand c'est fait.
-async function montrerFiche(zone, classe) {
+async function montrerFiche(zone, classe, brouillon = false) {
+  if (brouillon) {
+    try { zone.replaceChildren(renderFiche(ficheBrouillonVue(classe, draftFiches.get(classe)), true)); }
+    catch (e) { zone.replaceChildren(el("p", { class: "warn" }, T("fiche_error"))); }
+    return;
+  }
   zone.replaceChildren(el("p", { class: "hint" }, T("fiche_loading")));
   try { zone.replaceChildren(renderFiche(await fetchFiche(classe))); }
   catch (e) { zone.replaceChildren(el("p", { class: "warn" }, T("fiche_error"))); }
 }
+function setDraftStatus(key, value) {
+  const status = $("draft-status");
+  if (!status) return;
+  status.textContent = T(key).replace(key === "draft_mode_loaded" ? "%n" : "%e", String(value == null ? "" : value));
+  status.classList.toggle("err", key === "draft_mode_error");
+}
+async function chargerFichesBrouillon(event) {
+  const files = Array.from(event.target.files || []);
+  if (!files.length) return;
+  draftFiches = new Map();
+  draftFicheError = null;
+  $("draft-clear").hidden = true;
+  setDraftStatus("draft_mode_empty");
+  try {
+    const fiches = new Map();
+    for (const file of files) {
+      const data = JSON.parse(await file.text());
+      if (!data || Array.isArray(data) || typeof data !== "object") throw new Error(file.name + " : JSON invalide");
+      const priorite = /fiches_redigees_v4\.json$/i.test(file.name) ? 2 : 1;
+      for (const [id, fiche] of Object.entries(data)) {
+        if (!fiche || fiche.statut_fiche !== "brouillon_a_valider") continue;
+        const classe = typeof fiche.classe === "string" ? fiche.classe : id;
+        if (!/^[a-z0-9][a-z0-9_]*$/i.test(classe)) continue;
+        const precedente = fiches.get(classe);
+        if (!precedente || priorite >= precedente.priorite) fiches.set(classe, { fiche, priorite });
+      }
+    }
+    if (!fiches.size) throw new Error(T("draft_mode_no_fiches"));
+    draftFiches = new Map(Array.from(fiches, ([classe, item]) => [classe, item.fiche]));
+    $("draft-clear").hidden = false;
+    setDraftStatus("draft_mode_loaded", draftFiches.size);
+  } catch (e) {
+    draftFicheError = e && e.message ? e.message : String(e);
+    setDraftStatus("draft_mode_error", draftFicheError);
+  } finally {
+    event.target.value = "";
+  }
+}
+function effacerFichesBrouillon() {
+  draftFiches.clear();
+  draftFicheError = null;
+  $("draft-files").value = "";
+  $("draft-clear").hidden = true;
+  setDraftStatus("draft_mode_empty");
+}
+function nomFicheBrouillon(classe) {
+  const noms = (draftFiches.get(classe) || {}).nom_affiche || {};
+  const valeur = noms[lang] || noms.fr;
+  return (valeur && typeof valeur === "object" ? valeur.texte : valeur) || classe;
+}
+function ficheCandidates(d) {
+  const cands = [];
+  if (d.fiche_disponible && d.diagnostic) cands.push({ classe: d.diagnostic, nom: null, brouillon: false });
+  else if (["probable", "hesitation"].includes(d.niveau)) {
+    (d.top3 || []).slice(0, 3).forEach(x => { if (x.fiche_disponible && x.disease) cands.push({ classe: x.disease, nom: x.display_name, brouillon: false }); });
+  }
+  if (!cands.length && draftFiches.size) {
+    let classes = [];
+    if (d.niveau === "classe" && d.categorie !== "Aucun symptôme reconnu" && d.diagnostic) classes = [d.diagnostic];
+    else if (["probable", "hesitation"].includes(d.niveau)) {
+      classes = (d.top3 || []).slice(0, d.niveau === "probable" ? 1 : 2).map(x => x.disease).filter(Boolean);
+    }
+    classes.forEach(classe => {
+      if (draftFiches.has(classe) && !cands.some(c => c.classe === classe)) cands.push({ classe, nom: nomFicheBrouillon(classe), brouillon: true });
+    });
+  }
+  return cands;
+}
 function ficheSection(d) {
   const sec = el("section", { class: "result-section" }, el("h3", {}, T("disease_sheet")));
-  const cands = [];
-  if (d.fiche_disponible && d.diagnostic) cands.push({ classe: d.diagnostic, nom: null });
-  else if (["probable", "hesitation"].includes(d.niveau)) (d.top3 || []).slice(0, 3).forEach(x => { if (x.fiche_disponible && x.disease) cands.push({ classe: x.disease, nom: x.display_name }); });
+  const cands = ficheCandidates(d);
   if (!cands.length) { sec.append(el("p", { class: "hint" }, T("disease_sheet_pending"))); return sec; }
   const zone = el("div", { class: "fiche-zone" });
   let ouverte = null;
   const boutons = cands.map(c => {
-    const b = el("button", { class: "btn small", type: "button" }, c.nom && cands.length > 1 ? T("fiche_for") + c.nom : T("fiche_view"));
+    const label = c.brouillon ? T("draft_label") + (c.nom || c.classe) : c.nom && cands.length > 1 ? T("fiche_for") + c.nom : T("fiche_view");
+    const b = el("button", { class: "btn small", type: "button" }, label);
     b.addEventListener("click", async () => {
-      if (ouverte === c.classe) { ouverte = null; zone.replaceChildren(); boutons.forEach((x, i) => { x.textContent = cands[i].nom && cands.length > 1 ? T("fiche_for") + cands[i].nom : T("fiche_view"); }); return; }
+      if (ouverte === c.classe) { ouverte = null; zone.replaceChildren(); boutons.forEach((x, i) => { const item = cands[i]; x.textContent = item.brouillon ? T("draft_label") + (item.nom || item.classe) : item.nom && cands.length > 1 ? T("fiche_for") + item.nom : T("fiche_view"); }); return; }
       ouverte = c.classe; boutons.forEach(x => { x.textContent = x === b ? T("fiche_hide") : x.textContent; });
-      await montrerFiche(zone, c.classe);
+      await montrerFiche(zone, c.classe, c.brouillon);
     });
     return b;
   });
@@ -918,7 +1074,7 @@ function renderPestLibrary() {
 }
 
 // ---- Historique (sur l'appareil) -----------------------------------------------------------------------------
-const slim = d => ({ niveau: d.niveau, message: bareMsg(d), categorie: d.categorie, fiabilite: d.fiabilite, categorie_label: d.categorie_label, fiabilite_label: d.fiabilite_label, confidence: d.confidence, diagnostic: d.diagnostic, fiche_disponible: d.fiche_disponible, top3: (d.top3 || []).slice(0, 3).map(x => ({ fiche_disponible: x.fiche_disponible, disease: x.disease, display_name: x.display_name, confidence_pct: x.confidence_pct, scientific_name: x.scientific_name, taxon_rank: x.taxon_rank, scientific_italic: x.scientific_italic })),
+const slim = d => ({ niveau: d.niveau, message: bareMsg(d), categorie: d.categorie, fiabilite: d.fiabilite, categorie_label: d.categorie_label, fiabilite_label: d.fiabilite_label, confidence: d.confidence, diagnostic: d.diagnostic, fiche_disponible: d.fiche_disponible, top3: (d.top3 || []).slice(0, 3).map(x => ({ fiche_disponible: x.fiche_disponible, disease: x.disease, display_name: x.display_name, confidence_pct: x.confidence_pct, scientific_name: x.scientific_name, taxon_rank: x.taxon_rank, scientific_italic: x.scientific_italic, rank: x.rank })),
   scientific_name: d.scientific_name, taxon_rank: d.taxon_rank, scientific_italic: d.scientific_italic, display_name: d.display_name,
   avertissements: d.avertissements || [], groupe: d.groupe, famille: d.famille, api_version: d.api_version });
 const readHist = () => (store(HIST_KEY) || []).map(x => { x.id = x.id || String(x.t); return x; });
@@ -967,8 +1123,8 @@ async function openDetail(id) {
       el("span", { class: "tag" }, new Date(e.t).toLocaleString(lang))),
     el("p", {}, r.message || e.msg || ""),
     ...(r.avertissements || []).map(w => el("p", { class: "warn" }, "⚠ " + w)),
-    (r.top3 || []).length > 1 ? el("div", {}, el("b", {}, T("detail_alts")), ...r.top3.slice(1).map(x => el("div", { class: "alt" }, el("span", { class: "alt-name" }, nomNode(nomDe(x))), el("span", {}, x.confidence_pct)))) : null,
-    (r.fiche_disponible || (r.top3 || []).some(x => x.fiche_disponible)) ? ficheSection(r) : null,
+    modelOutputsTable(r),
+    ficheCandidates(r).length ? ficheSection(r) : null,
     el("div", { style: "margin-top:12px" }, feedbackBlock(e)),
     el("div", { class: "row2" },
       el("button", { class: "btn small", type: "button", onclick: () => shareResult(e.titre, e.culture, r.message || e.msg, photo) }, "↗ " + T("share")),
@@ -996,6 +1152,8 @@ addEventListener("appinstalled", () => { $("install").hidden = true; installEvt 
 
 // ---- Branchements ---------------------------------------------------------------------------------------------
 $("cam").addEventListener("change", onFile); $("gal").addEventListener("change", onFile); $("go").addEventListener("click", analyze);
+$("draft-files").addEventListener("change", chargerFichesBrouillon);
+$("draft-clear").addEventListener("click", effacerFichesBrouillon);
 $("retake").addEventListener("click", () => { resetCapture(); openCamera(); });
 $("torch").addEventListener("click", async () => { const on = $("torch").getAttribute("aria-pressed") !== "true"; if (await applyTrack({ torch: on })) $("torch").setAttribute("aria-pressed", String(on)); });
 $("zoom").addEventListener("input", () => applyTrack({ zoom: Number($("zoom").value) }));

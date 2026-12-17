@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sènè">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <header>
@@ -39,6 +39,15 @@
     <label for="culture" data-i="culture_label"></label>
     <select id="culture"><option value="" data-i="culture_any"></option></select>
   </section>
+
+  <details class="card draft-settings">
+    <summary data-i="draft_mode_title"></summary>
+    <p class="hint" data-i="draft_mode_help"></p>
+    <label for="draft-files" data-i="draft_mode_files"></label>
+    <input id="draft-files" type="file" accept=".json,application/json" multiple>
+    <p id="draft-status" class="status" role="status" aria-live="polite" data-i="draft_mode_empty"></p>
+    <button id="draft-clear" class="btn small" type="button" data-i="draft_mode_clear" hidden></button>
+  </details>
 
   <section class="card photo-card">
     <div class="photo-steps">
@@ -288,6 +297,6 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="off" hidden data-i="offline"></div>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
