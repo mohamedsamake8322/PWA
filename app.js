@@ -5,7 +5,7 @@ const STREAMLIT = "https://sene-disease.streamlit.app";
 const COMMUNITY_URL = `${STREAMLIT}/community_page`;
 const ASSISTANT_URL = `${STREAMLIT}/assistant_page`;
 const MAX_SIDE = 1600, JPEG_Q = 0.9, TIMEOUT_MS = 120000, HIST_MAX = 60, HIST_KEY = "sene_hist_v1", LANG_KEY = "sene_lang", INSTALL_KEY = "sene_install_dismiss";
-const APP_VERSION = "2.7.0";
+const APP_VERSION = "2.9.0";
 // Seuils provisoires du contrôle de photo sur l'appareil (conseil seulement, jamais bloquant) : à calibrer sur de vraies photos de terrain.
 const Q = { lapMin: 30, darkMax: 55, brightMin: 215, minSide: 600 };
 
@@ -23,6 +23,10 @@ const I18N = {
     tools_library_pests: "Ravageurs & maladies",
     tools_library_tips: "Conseils de culture",
     tools_library_alerts: "Alertes ravageurs & maladies",
+    fiche_view: "Voir la fiche", fiche_hide: "Masquer la fiche", fiche_for: "Fiche : ", fiche_loading: "Chargement de la fiche…", fiche_error: "Impossible de charger la fiche pour le moment. Réessayez avec une connexion Internet.",
+    fiche_back: "← Retour à la liste", fiche_search: "Chercher un ravageur ou une maladie", fiche_none_match: "Aucune fiche ne correspond.",
+    fs_desc: "Présentation", fs_stages: "Stades et aspect", fs_obs: "Comment l’observer", fs_symp: "Symptômes", fs_cond: "Conditions favorables", fs_dmg: "Dégâts", fs_prev: "Prévention et lutte sans produit", fs_chem: "Traitements",
+    fs_conf: "Confusions possibles", fs_src: "Sources", fs_valid: "Fiche relue par %p le %d", fs_cultures: "Cultures concernées",
     tools_back: "Retour",
     tools_farming_pending: "Le calculateur agricole sera conçu après définition des données et des méthodes à valider.",
     tools_pests_pending: "Les fiches sur les ravageurs et maladies seront ajoutées après validation de sources agricoles fiables.",
@@ -152,6 +156,10 @@ const I18N = {
     tools_library_pests: "Pests & diseases",
     tools_library_tips: "Cultivation tips",
     tools_library_alerts: "Pests & disease alerts",
+    fiche_view: "View the guide", fiche_hide: "Hide the guide", fiche_for: "Guide: ", fiche_loading: "Loading the guide…", fiche_error: "The guide cannot be loaded right now. Try again with an Internet connection.",
+    fiche_back: "← Back to the list", fiche_search: "Search a pest or disease", fiche_none_match: "No guide matches.",
+    fs_desc: "Overview", fs_stages: "Stages and appearance", fs_obs: "How to observe it", fs_symp: "Symptoms", fs_cond: "Favourable conditions", fs_dmg: "Damage", fs_prev: "Prevention and non-chemical control", fs_chem: "Treatments",
+    fs_conf: "Possible confusions", fs_src: "Sources", fs_valid: "Reviewed by %p on %d", fs_cultures: "Crops concerned",
     tools_back: "Back",
     tools_farming_pending: "The farming calculator will be designed after its data and methods have been defined and validated.",
     tools_pests_pending: "Pest and disease guides will be added after reliable agricultural sources have been validated.",
@@ -331,6 +339,7 @@ function applyLang() {
   fillCultures();
   fillToolOptions();
   renderCropLibrary();
+  if (ficheList) renderPestLibrary();
 }
 
 // ---- Cultures ------------------------------------------------------------------------------------------------
@@ -648,7 +657,7 @@ async function capturePhoto() {
 // ---- Analyse -------------------------------------------------------------------------------------------------
 async function callApi(b, m, c) {
   const fd = new FormData();
-  fd.append("file", b, "photo.jpg"); fd.append("mode", m); fd.append("culture", c || "");
+  fd.append("file", b, "photo.jpg"); fd.append("mode", m); fd.append("culture", c || ""); fd.append("lang", lang);   // l'API (>= 4.4) répond dans la langue de l'interface
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
     const r = await fetch(API + "/predict", { method: "POST", body: fd, signal: ctl.signal });
@@ -752,8 +761,8 @@ function titreResultat(d) {
   const n = d.niveau;
   if (n === "classe") return d.categorie === "Aucun symptôme reconnu" ? T("sain") : (nomsResultat(d).map(nomTexte).join(" / ") || T("lv_classe"));
   if (n === "probable" || n === "hesitation") return nomsResultat(d).map(nomTexte).filter(Boolean).join(" / ") || T("lv_" + n);
-  if (n === "groupe") return (d.groupe && d.groupe.nom) || T("lv_groupe");
-  if (n === "famille") return (d.famille && d.famille.nom) || T("lv_famille");
+  if (n === "groupe") return (d.groupe && (d.groupe.nom_label || d.groupe.nom)) || T("lv_groupe");
+  if (n === "famille") return (d.famille && (d.famille.nom_label || d.famille.nom)) || T("lv_famille");
   return T("lv_aucun");
 }
 // Titre affiché (éléments) : nom scientifique en titre, nom courant dessous ; texte simple si aucun nom scientifique.
@@ -785,8 +794,8 @@ function showResult(d, ctx, entry) {
   const card = el("div", { class: "res " + styleNiveau(d) },
     el("h2", { class: "result-page-title" }, T("diagnosis_heading")),
     el("span", { class: "tag" }, T("lv_" + d.niveau)),
-    d.categorie && d.categorie !== "—" ? el("span", { class: "tag" }, d.categorie) : null,
-    d.fiabilite ? el("span", { class: "tag" }, T("reliab") + " : " + d.fiabilite) : null,
+    d.categorie && d.categorie !== "—" ? el("span", { class: "tag" }, d.categorie_label || d.categorie) : null,
+    d.fiabilite ? el("span", { class: "tag" }, T("reliab") + " : " + (d.fiabilite_label || d.fiabilite)) : null,
     el("h2", { class: "res-title" }, titreNode(d)),
     d.niveau !== "aucun" ? el("div", { class: "bar" }, el("i", { style: "width:" + pct + "%" })) : null,
     el("p", {}, (d.message || "").split("\n⚠")[0]),
@@ -811,9 +820,7 @@ function showResult(d, ctx, entry) {
       ? el("div", { class: "reference-grid" }, ...referenceImages.map(image =>
           el("figure", {}, el("img", { src: image.url, alt: image.label || titre }), image.label ? el("figcaption", {}, image.label) : null)))
       : el("p", { class: "hint" }, T("reference_images_pending"))));
-  card.append(el("section", { class: "result-section" },
-    el("h3", {}, T("disease_sheet")),
-    el("p", { class: "hint" }, T("disease_sheet_pending"))));
+  card.append(ficheSection(d));
   card.append(el("div", { class: "actions" },
     el("button", { class: "btn small", type: "button", onclick: () => shareResult(titre, ctx.cultureLabel, bareMsg(d), ctx.blob) }, "↗ " + T("share")),
     el("button", { class: "btn small", type: "button", onclick: () => { resetCapture(); window.scrollTo(0, 0); openCamera(); } }, "📸 " + T("newp"))));
@@ -823,8 +830,95 @@ function showResult(d, ctx, entry) {
   if (d.api_version) { apiVersion = d.api_version; $("ver").textContent = "v" + APP_VERSION + " · API " + apiVersion; }
 }
 
+// ---- Fiches descriptives (API >= 4.6) ------------------------------------------------------------------------
+// L'API ne sert que les fiches VALIDÉES par un agronome. Sans fiche, l'application garde le message « en préparation ».
+const ficheCache = new Map();
+async function fetchFiche(classe) {
+  const key = classe + "|" + lang;
+  if (ficheCache.has(key)) return ficheCache.get(key);
+  const r = await fetch(API + "/fiche/" + encodeURIComponent(classe) + "?lang=" + lang);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const f = await r.json();
+  ficheCache.set(key, f);
+  return f;
+}
+const safeUrl = u => (typeof u === "string" && /^https?:\/\//i.test(u)) ? u : null;
+function ficheSec(title, ...content) { return el("section", { class: "fiche-sec" }, el("h4", {}, title), ...content); }
+function renderFiche(f) {
+  if (!f || !f.disponible) return el("p", { class: "hint" }, (f && f.message) || T("disease_sheet_pending"));
+  const k = [];
+  k.push(el("h3", { class: "fiche-title" }, f.nom));
+  if (f.nom_scientifique) k.push(el("p", { class: "fiche-sci" }, el("i", {}, f.nom_scientifique), f.agent_groupe ? " · " + f.agent_groupe : ""));
+  if (f.agent_note) k.push(el("p", { class: "hint" }, f.agent_note));
+  if (f.description) k.push(ficheSec(T("fs_desc"), el("p", {}, f.description.texte)));
+  if ((f.stades || []).length) k.push(ficheSec(T("fs_stages"), el("ul", {}, ...f.stades.map(s => el("li", {}, el("b", {}, s.stade ? s.stade + " : " : ""), s.texte)))));
+  if (f.observation) k.push(ficheSec(T("fs_obs"), el("p", {}, f.observation.texte)));
+  if ((f.symptomes || []).length) k.push(ficheSec(T("fs_symp"), el("ul", {}, ...f.symptomes.map(s => el("li", {}, el("b", {}, s.organe ? s.organe + " : " : ""), s.texte)))));
+  if (f.conditions_favorables) k.push(ficheSec(T("fs_cond"), el("p", {}, f.conditions_favorables.texte)));
+  if (f.degats) k.push(ficheSec(T("fs_dmg"), el("p", {}, f.degats.texte)));
+  if ((f.prevention || []).length) k.push(ficheSec(T("fs_prev"), el("ul", {}, ...f.prevention.map(s => el("li", {}, s.texte)))));
+  if (f.lutte) k.push(ficheSec(T("fs_chem"), el("p", {}, f.lutte.texte)));
+  if ((f.confusions || []).length) k.push(ficheSec(T("fs_conf"), el("ul", {}, ...f.confusions.map(s => el("li", {}, s.texte)))));
+  if ((f.sources || []).length) k.push(ficheSec(T("fs_src"), el("ul", { class: "fiche-src" }, ...f.sources.map(s => el("li", {},
+    safeUrl(s.url) ? el("a", { href: safeUrl(s.url), target: "_blank", rel: "noopener noreferrer" }, s.titre || s.url) : (s.titre || ""), s.licence ? el("small", {}, " — " + s.licence) : null)))));
+  if (f.validation && f.validation.par) k.push(el("p", { class: "hint" }, T("fs_valid").replace("%p", f.validation.par).replace("%d", f.validation.date || "")));
+  if (f.note_langue) k.push(el("p", { class: "hint" }, f.note_langue));
+  if (f.avertissement) k.push(el("p", { class: "warn" }, f.avertissement));
+  return el("article", { class: "fiche" }, ...k);
+}
+// Charge et affiche une fiche dans `zone` ; renvoie quand c'est fait.
+async function montrerFiche(zone, classe) {
+  zone.replaceChildren(el("p", { class: "hint" }, T("fiche_loading")));
+  try { zone.replaceChildren(renderFiche(await fetchFiche(classe))); }
+  catch (e) { zone.replaceChildren(el("p", { class: "warn" }, T("fiche_error"))); }
+}
+function ficheSection(d) {
+  const sec = el("section", { class: "result-section" }, el("h3", {}, T("disease_sheet")));
+  const cands = [];
+  if (d.fiche_disponible && d.diagnostic) cands.push({ classe: d.diagnostic, nom: null });
+  else if (["probable", "hesitation"].includes(d.niveau)) (d.top3 || []).slice(0, 3).forEach(x => { if (x.fiche_disponible && x.disease) cands.push({ classe: x.disease, nom: x.display_name }); });
+  if (!cands.length) { sec.append(el("p", { class: "hint" }, T("disease_sheet_pending"))); return sec; }
+  const zone = el("div", { class: "fiche-zone" });
+  let ouverte = null;
+  const boutons = cands.map(c => {
+    const b = el("button", { class: "btn small", type: "button" }, c.nom && cands.length > 1 ? T("fiche_for") + c.nom : T("fiche_view"));
+    b.addEventListener("click", async () => {
+      if (ouverte === c.classe) { ouverte = null; zone.replaceChildren(); boutons.forEach((x, i) => { x.textContent = cands[i].nom && cands.length > 1 ? T("fiche_for") + cands[i].nom : T("fiche_view"); }); return; }
+      ouverte = c.classe; boutons.forEach(x => { x.textContent = x === b ? T("fiche_hide") : x.textContent; });
+      await montrerFiche(zone, c.classe);
+    });
+    return b;
+  });
+  sec.append(el("div", { class: "actions" }, ...boutons), zone);
+  return sec;
+}
+// Bibliothèque « Ravageurs & maladies » : uniquement les fiches validées
+let ficheList = null;
+async function loadFicheList() {
+  try { const r = await fetch(API + "/fiches"); if (!r.ok) throw 0; ficheList = await r.json(); }
+  catch (e) { ficheList = { fiches: [], erreur: true }; }
+  renderPestLibrary();
+}
+function renderPestLibrary() {
+  const box = $("pest-library"), detail = $("pest-detail"); if (!box) return;
+  detail.hidden = true; detail.replaceChildren(); box.hidden = false; $("pest-search").hidden = false;
+  const q = ($("pest-search").value || "").trim().toLocaleLowerCase(lang);
+  const items = ((ficheList && ficheList.fiches) || []).filter(f => `${f.nom.fr} ${f.nom.en} ${f.nom_scientifique || ""} ${(f.cultures_hotes || []).map(c => cultureName(c, cultures[c])).join(" ")}`.toLocaleLowerCase(lang).includes(q))
+    .sort((a, b) => (a.nom[lang] || a.nom.fr).localeCompare(b.nom[lang] || b.nom.fr, lang));
+  if (!ficheList) { box.replaceChildren(el("p", { class: "hint" }, T("fiche_loading"))); return; }
+  if (!((ficheList.fiches || []).length)) { box.replaceChildren(el("p", { class: "hint" }, ficheList.erreur ? T("fiche_error") : T("tools_pests_pending"))); $("pest-search").hidden = true; return; }
+  if (!items.length) { box.replaceChildren(el("p", { class: "hint" }, T("fiche_none_match"))); return; }
+  box.replaceChildren(...items.map(f => el("button", { class: "crop-guide fiche-item", type: "button", onclick: async () => {
+    box.hidden = true; $("pest-search").hidden = true; detail.hidden = false;
+    const zone = el("div", {});
+    detail.replaceChildren(el("button", { class: "btn small", type: "button", onclick: renderPestLibrary }, T("fiche_back")), zone);
+    await montrerFiche(zone, f.classe); window.scrollTo(0, 0);
+  } }, el("span", { class: "crop-guide-icon", "aria-hidden": "true" }, f.type === "ravageur" ? "🐛" : "🍂"),
+    el("div", {}, el("h3", {}, f.nom[lang] || f.nom.fr), f.nom_scientifique ? el("p", {}, el("i", {}, f.nom_scientifique)) : null))));
+}
+
 // ---- Historique (sur l'appareil) -----------------------------------------------------------------------------
-const slim = d => ({ niveau: d.niveau, message: bareMsg(d), categorie: d.categorie, fiabilite: d.fiabilite, confidence: d.confidence, top3: (d.top3 || []).slice(0, 3).map(x => ({ disease: x.disease, display_name: x.display_name, confidence_pct: x.confidence_pct, scientific_name: x.scientific_name, taxon_rank: x.taxon_rank, scientific_italic: x.scientific_italic })),
+const slim = d => ({ niveau: d.niveau, message: bareMsg(d), categorie: d.categorie, fiabilite: d.fiabilite, categorie_label: d.categorie_label, fiabilite_label: d.fiabilite_label, confidence: d.confidence, diagnostic: d.diagnostic, fiche_disponible: d.fiche_disponible, top3: (d.top3 || []).slice(0, 3).map(x => ({ fiche_disponible: x.fiche_disponible, disease: x.disease, display_name: x.display_name, confidence_pct: x.confidence_pct, scientific_name: x.scientific_name, taxon_rank: x.taxon_rank, scientific_italic: x.scientific_italic })),
   scientific_name: d.scientific_name, taxon_rank: d.taxon_rank, scientific_italic: d.scientific_italic, display_name: d.display_name,
   avertissements: d.avertissements || [], groupe: d.groupe, famille: d.famille, api_version: d.api_version });
 const readHist = () => (store(HIST_KEY) || []).map(x => { x.id = x.id || String(x.t); return x; });
@@ -868,12 +962,13 @@ async function openDetail(id) {
   const body = el("div", {},
     (sheetUrl || e.thumb) ? el("img", { class: "big", src: sheetUrl || e.thumb, alt: "" }) : null,
     el("h2", { id: "sheet-title", class: "res-title" }, (e.noms && e.noms.some(o => o.sci)) ? titreNode({ niveau: e.niveau }, e.noms) : e.titre),
-    el("div", {}, el("span", { class: "tag" }, T("lv_" + e.niveau)), r.categorie && r.categorie !== "—" ? el("span", { class: "tag" }, r.categorie) : null,
-      r.fiabilite ? el("span", { class: "tag" }, T("reliab") + " : " + r.fiabilite) : null, e.culture ? el("span", { class: "tag" }, e.culture) : null,
+    el("div", {}, el("span", { class: "tag" }, T("lv_" + e.niveau)), r.categorie && r.categorie !== "—" ? el("span", { class: "tag" }, r.categorie_label || r.categorie) : null,
+      r.fiabilite ? el("span", { class: "tag" }, T("reliab") + " : " + (r.fiabilite_label || r.fiabilite)) : null, e.culture ? el("span", { class: "tag" }, e.culture) : null,
       el("span", { class: "tag" }, new Date(e.t).toLocaleString(lang))),
     el("p", {}, r.message || e.msg || ""),
     ...(r.avertissements || []).map(w => el("p", { class: "warn" }, "⚠ " + w)),
     (r.top3 || []).length > 1 ? el("div", {}, el("b", {}, T("detail_alts")), ...r.top3.slice(1).map(x => el("div", { class: "alt" }, el("span", { class: "alt-name" }, nomNode(nomDe(x))), el("span", {}, x.confidence_pct)))) : null,
+    (r.fiche_disponible || (r.top3 || []).some(x => x.fiche_disponible)) ? ficheSection(r) : null,
     el("div", { style: "margin-top:12px" }, feedbackBlock(e)),
     el("div", { class: "row2" },
       el("button", { class: "btn small", type: "button", onclick: () => shareResult(e.titre, e.culture, r.message || e.msg, photo) }, "↗ " + T("share")),
@@ -938,7 +1033,7 @@ const toolViews = {
   pesticide: { title: "tools_tile_pesticide", panel: "inputs" },
   farming: { title: "tools_tile_farming", note: "tools_farming_pending" },
   crops: { title: "tools_library_crops", panel: "library" },
-  pests: { title: "tools_library_pests", note: "tools_pests_pending" },
+  pests: { title: "tools_library_pests", panel: "pests" },
   tips: { title: "tools_library_tips", note: "tools_tips_pending" },
   alerts: { title: "tools_library_alerts", note: "tools_alerts_pending" }
 };
@@ -952,6 +1047,7 @@ function openToolsPanel(tool) {
     section.hidden = section.dataset.toolPanel !== panel;
   });
   if (tool === "pesticide") $("input-kind").value = "crop_protection";
+  if (tool === "pests") { if (ficheList) renderPestLibrary(); else loadFicheList(); }
   tab("tools");
 }
 function tab(view) {
@@ -985,6 +1081,7 @@ document.querySelectorAll("[data-tool-open]").forEach(button => {
   button.addEventListener("click", () => openToolsPanel(button.dataset.toolOpen));
 });
 $("tools-back").addEventListener("click", () => tab("diag"));
+$("pest-search").addEventListener("input", () => { if (ficheList) renderPestLibrary(); });
 $("camera-panel").addEventListener("click", event => {
     if (event.target === $("camera-panel")) closeCamera();
 });

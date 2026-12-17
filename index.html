@@ -234,6 +234,12 @@
     <input id="library-search" type="search" autocomplete="off">
     <div id="crop-library" class="crop-library"></div>
   </section>
+  <section class="card tools-card" data-tool-panel="pests" hidden>
+    <h2 data-i="tools_library_pests"></h2>
+    <input id="pest-search" type="search" autocomplete="off" data-i-aria="fiche_search" aria-label="Chercher un ravageur ou une maladie">
+    <div id="pest-library" class="crop-library"></div>
+    <div id="pest-detail" hidden></div>
+  </section>
   <section id="tool-placeholder" class="card tools-card" data-tool-panel="placeholder" hidden>
     <p id="tool-placeholder-message" class="hint"></p>
   </section>
@@ -282,6 +288,6 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="off" hidden data-i="offline"></div>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

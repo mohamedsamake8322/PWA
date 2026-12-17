@@ -249,3 +249,16 @@ body.sheet-open{overflow:hidden}
 .alt-name .sci{font-weight:600}.alt-name .common{display:inline;margin-left:6px;font-size:.85em}
 .h-item b .nm{display:inline}.h-item b .nm .common{display:inline;margin-left:6px;font-size:.8em}
 .h-item b .name-item{display:inline}.h-item b .name-item+.name-item::before{content:" / "}
+
+/* ---- Fiches descriptives ---- */
+.fiche{margin-top:10px}
+.fiche-title{margin:6px 0 2px;font-size:1.1rem}
+.fiche-sci{margin:0 0 6px;color:var(--mut);font-size:.9rem}
+.fiche-sec{margin-top:12px}
+.fiche-sec h4{margin:0 0 4px;font-size:.95rem}
+.fiche-sec ul{margin:0;padding-left:1.1em}
+.fiche-sec li{margin:3px 0;font-size:.92rem}
+.fiche-src li{font-size:.85rem;word-break:break-word}
+.fiche-zone{margin-top:8px}
+button.fiche-item{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+#pest-search{width:100%;margin:8px 0}
